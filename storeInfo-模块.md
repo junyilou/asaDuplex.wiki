@@ -82,10 +82,9 @@ storeInfo 模块是 Apple Store 零售店对象的具体实现，其目的是转
 
   将按照各零售店预先设置的关键词进行搜索，这些关键词包含店名、城市名、州名、国家或地区名（以及对应的旗帜 emoji、中英文名称和别名、英语简称）、是否为招聘门店、是否为已关闭门店等
 
-  如果 `fuzzy` 为真，将进行模糊搜索，凡任何一个关键词包含搜索的关键字均会被搜索到
-
-  如果 `fuzzy` 为否，输入的文字必须完全与预存关键字相等
-
+  * 如果 `fuzzy` 为真，将进行模糊搜索，凡任何一个关键词包含搜索的关键字均会被搜索到；
+  * 如果 `fuzzy` 为否，输入的文字必须完全与预存关键字相等；
+  
   无论 `fuzzy` 是否为真，搜索都不分区大小写
 
   ```python
@@ -135,12 +134,13 @@ storeInfo 模块是 Apple Store 零售店对象的具体实现，其目的是转
 
   集合了 `StoreID` 和 `StoreMatch` 的通用搜索函数。
 
-  * 如果 `split` 为真，将按照中英文逗号拆分搜索关键字，例如 `a, b` 将同时搜索 a 和 b 并组合
-
-  * 如果 `fuzzy` 为真，将在 `StoreID` 和 `StoreMatch` 中启用模糊搜索
-  * 如果 `sort` 为真，将对搜索最终结果进行排序，位于相同州的门店会被排在一起，相同州的门店会按照店号大小进行排列
-  * 如果 `remove_closed` 为真，将移除搜索结果中已经关闭的零售店
+  * 如果 `split` 为真，将按照中英文逗号拆分搜索关键字，例如 `a, b` 将同时搜索 a 和 b 并组合；
+  * 如果 `fuzzy` 为真，将在 `StoreID` 和 `StoreMatch` 中启用模糊搜索；
+  * 如果 `sort` 为真，将对搜索最终结果进行排序，位于相同州的门店会被排在一起，相同州的门店会按照店号大小进行排列；
+  * 如果 `remove_closed` 为真，将移除搜索结果中已经关闭的零售店；
   * 如果 `remove_future` 为真，将移除搜索结果中还未开业的零售店
+
+  如果 `remove_closed` 和 `remove_future` 有任意为真，将移除搜索结果中的内部门店
 
   ```python
   >>> storeReturn("east, 66", fuzzy = True, split = True, sort = True, remove_future = False)
@@ -180,8 +180,9 @@ storeInfo 模块是 Apple Store 零售店对象的具体实现，其目的是转
   * 如果 `number` 为真，经过收缩的关键词会表示出其代表了几家零售店；
   * 如果 `userLang` 为 `None`，按照国家或地区收缩的零售店会显示为一个旗帜 emoji；
   * 如果 `userLang` 为 `True` 或 `False`，按照国家或地区收缩的零售店会显示为中文或者英文的地区名称；
-  * 如果 `userLang` 为一个包含 `None`, `True`, `False` 的数组，将按照上方的结果取空格合并
-  * 对于无法被收缩的零售店，按照 `final` 的取值进行显示，默认直接取店名
+  * 如果 `userLang` 为一个包含 `None`, `True`, `False` 的数组，将按照上方的结果取空格合并；
+
+  对于无法被收缩的零售店，按照 `final` 的取值进行显示，默认直接取店名
 
   ```python
   >>> stores = [getStore(502), getStore(486), getStore(531), getStore(119), getStore(580)]
@@ -203,7 +204,7 @@ storeInfo 模块是 Apple Store 零售店对象的具体实现，其目的是转
 
 ## Store 对象
 
-* ***func*** `__init__(self, sid, dct)`
+* ***func*** `__init__(self, sid: int | str, dct: dict)`
 
   初始化方法，零售店店号为参数 sid，详细字典为 dct。首先将确认必要参数全部给出，然后产生一般属性。
 
@@ -233,11 +234,11 @@ storeInfo 模块是 Apple Store 零售店对象的具体实现，其目的是转
 
   产生门店的字符串表达形式，用于各种输出。
 
-  如果 `bold` 为真，零售店名称部分将用 `*` 包裹以在 Markdown 中加粗；
+  * 如果 `bold` 为真，零售店名称部分将用 `*` 包裹以在 Markdown 中加粗；
+  * 如果 `flag` 为真，将在零售店名称前包含所在国家或地区的旗帜 emoji；
+  * 如果 `sid` 为真，将在零售店名称后包含带 R 的零售店编号
 
-  如果 `flag` 为真，将在零售店名称前包含所在国家或地区的旗帜 emoji；
-
-  如果 `sid` 为真，将在零售店名称后包含带 R 的零售店编号
+  此方法也被用在魔术方法 `__repr__()` 中，调用 `telename(flag = True)`。
 
   ```python
   >>> store = getStore(480)
@@ -259,17 +260,13 @@ storeInfo 模块是 Apple Store 零售店对象的具体实现，其目的是转
 
   从 Apple 官网获取零售店详细信息的协程。
 
-  如果 `session` 为 `None`，创建新线程，否则尝试使用给出的 `aiohttp` 线程对象；
+  * 如果 `session` 为 `None`，创建新线程，否则尝试使用给出的 `aiohttp` 线程对象；
+  * 如果 `mode` 为 "url"，只给出获取详细信息的 API 地址；
+  * 如果 `mode` 为 "hours"，只给出零售店的 NSO 状态、正常营业时间和特别营业时间；
+  * 如果 `mode` 为 "dict"，给出包括联系电话、地址、时区、坐标和营业时间信息；
+  * 如果 `mode` 为 "raw"，直接返回 Apple 官网 API 返回的全部信息；
 
-  如果 `mode` 为 "url"，只给出获取详细信息的 API 地址；
-
-  如果 `mode` 为 "hours"，只给出零售店的 NSO 状态、正常营业时间和特别营业时间；
-
-  如果 `mode` 为 "dict"，给出包括联系电话、地址、时区、坐标和营业时间信息；
-
-  如果 `mode` 为 "raw"，直接返回 Apple 官网 API 返回的全部信息；
-
-  当请求失败时，将返回空字典 `{}`，不会抛出任何错误
+  当请求失败时，将返回空字典 `{}`，不会抛出异常
 
   ```python
   >>> store = getStore(448)
@@ -291,3 +288,9 @@ storeInfo 模块是 Apple Store 零售店对象的具体实现，其目的是转
 * ***coroutine*** `header(self, session = None)`
 
   从 Apple 官网获取零售店图片的最后修改时间。
+
+* ***func*** `__ge__(self, other)`
+
+  比较方法，将断言 `other` 同样为 `Store` 对象，然后按照 `.sortkey` 比较大小。
+
+  使用了 `functools.total_ordering` 装饰器，已经自动实现了其他比较方法
