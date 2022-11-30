@@ -1,8 +1,8 @@
-## today
+# today
 
 本文介绍的是 `modules/today.py` 模块，提供了几种 Today at Apple 对象。
 
-## 使用异步对象
+# 使用异步对象
 
 `today.py` 定义的课程 `Course` 对象、排课 `Schedule` 对象、系列 `Collection` 对象均为 `asyncObject` 的子类。他们的初始化函数被设计为一个**异步**函数，这是为了允许通过传递必要参数手动实例化对象，例如：
 
@@ -23,7 +23,7 @@
 
 为了实现这一特征，定义了 `asyncObject` 类，其目的是在实例化对象时，等待协程 `__new__(cls)`，在 `__new__` 中等待 `__init__`，从而实现异步实例化。
 
-## 识别 URL 以实例化对象
+# 识别 URL 以实例化对象
 
 代码中已经设计了一个自动识别  Today at Apple URL 并返回对应的课程、排课或系列对象的方法 `parseURL`。
 
@@ -52,7 +52,7 @@
 
   要快速从 URL 获得对象，应该设置 `coro` 为 `True`，然后通过 `await` 等待
 
-## 快速获取对象
+# 快速获取对象
 
 为了尽可能的保留信息，如果你通过下方描述的「快速获取方法」实例化对象，或者经由本代码内部实例化的对象，均会被保存到一个全局字典  `savedToday` 中，从而稍后可以直接利用已经在之前实例化的实例。
 
@@ -65,11 +65,11 @@
 
 来直接获得保存的对象。本代码中设计了 `getStore()`、`getCourse()`、`getSchedule()` 和 `getCollection()`。
 
-## Store 对象
+# Store 对象
 
 > 请注意，如无特殊说明，本章中的 `Store` 对象指 `modules.today.Store`，而非 `storeInfo.Store`
 
-### 实例化
+## 实例化
 
 每个 Apple Store 零售店为一个 `Store` 实例，要初始化一个 `Store` 实例，你应当给出以下任一：
 
@@ -84,7 +84,7 @@
 <Store "American Dream" (R755), "americandream", "">
 ```
 
-### 属性
+## 属性
 
 * `name: str`: 零售店名称
 
@@ -121,7 +121,7 @@
 
 * `serial: dict`: 该 `Store` 实例的序列化信息
 
-### 方法
+## 方法
 
 * ***coroutine*** `getCourses(self, ensure = True)`
 
@@ -182,11 +182,11 @@
   [40.80916, -74.06739]
   ```
 
-## Talent 对象
+# Talent 对象
 
 表示一个 Today at Apple 课程的嘉宾，其只具备一些属性，没有操作方法。
 
-### 属性
+## 属性
 
 * `name: str`: 嘉宾的名称
 * `title: str`: 嘉宾的副标题，例如职业、身份等，此项目可能为 `None`
@@ -194,9 +194,9 @@
 * `image: str`: 嘉宾的配图，此项目可能为 `None`
 * `links: dict`: 嘉宾的链接，这包括他的网站链接或社交媒体链接，字典键为链接类型
 
-## Course 对象
+# Course 对象
 
-### 实例化
+## 实例化
 
 每个课程为一个 `Course` 实例，**强烈推荐**使用本文已介绍的 `parseURL` 实例化 `Course` 对象。要手动初始化一个 `Course` 实例，你必须给出 `slug` 和 `rootPath`，分别表示课程的 URL 号和所在区域代码。请参考下面的 Today at Apple 排课 URL：
 
@@ -221,7 +221,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 <Course 6635235077318869345 "光影实验室：执导拍摄人像", "photo-lab-directing-portrait">
 ```
 
-### 属性
+## 属性
 
 * `rootPath: str`: 该课程所在区域代码
 
@@ -286,7 +286,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
 * `url: str`: 课程 URL
 
-### 方法
+## 方法
 
 * ***func*** `__eq__(self, other)`
 
@@ -348,9 +348,9 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
   在上面的示例中，手动给出了 `rootPath = "/sg"`，则虽然 `course` 是一个中国内地的课程实例，但将查询该课程在新加坡的全部排课。返回一个包含三个 `Schedule` 数组的数组
 
-## Schedule 对象
+# Schedule 对象
 
-### 实例化
+## 实例化
 
 每个排课为一个 `Schedule` 实例，**强烈推荐**使用本文已介绍的 `parseURL` 实例化 `Schedule` 对象。要手动初始化一个 `Schedule` 实例，你必须给出 `slug`,  `rootPath` 和 `scheduleId`，分别表示课程的 URL 号、所在区域代码和课程数字编号。请参考下面的 Today at Apple 排课 URL：
 
@@ -371,7 +371,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 <Schedule 6988766410462103225 of 6988766410462103225, 12/1 20:00-21:30 @ Online>
 ```
 
-### 属性
+## 属性
 
 每个 `Schedule` 均一定会有一个对应关联的 `Course` 和 `Store` 对象，代表其排课对应的课程和其举办的零售店。
 
@@ -413,7 +413,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
 * `url: str`: 排课 URL
 
-### 方法
+## 方法
 
 * ***func*** `__eq__(self, other)`
 
@@ -444,9 +444,9 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
   格式化课程结束时间为指定的格式。由于一般不希望重复写出日期，默认格式不再包含日期。
 
-## Collection 对象
+# Collection 对象
 
-### 实例化
+## 实例化
 
 每个系列为一个 `Collection` 实例，**强烈推荐**使用本文已介绍的 `parseURL` 实例化 `Collection` 对象。要手动初始化一个 `Collection` 实例，你必须给出 `slug` 和  `rootPath`，分别表示排课的 URL 号和所在区域代码。请参考下面的 Today at Apple 系列 URL：
 
@@ -464,7 +464,7 @@ https://www.apple.com/jp/today/collection/kids-code-with-apple
 <Collection "Explore Iconic Singapore", "rediscover-iconic-singapore", "/sg">
 ```
 
-### 属性
+## 属性
 
 * `slug: str`: 排课 URL 号，这是 Today at Apple 系列的唯一标识符之一，同一个系列在全球不同国家和不同地区以不同语言提供时，通常使用完全相同的 `slug`
 
@@ -506,7 +506,7 @@ https://www.apple.com/jp/today/collection/kids-code-with-apple
     'url': 'https://www.visitsingapore.com/'}]
   ```
 
-### 方法
+## 方法
 
 * ***func*** `__eq__(self, other)`
 
@@ -532,7 +532,7 @@ https://www.apple.com/jp/today/collection/kids-code-with-apple
 
 请留意，即使这样的需求似乎非常合理：Apple 官方并没有提供查询一个系列所包含的课程的方法，故 `Collection` 对象也没有类似于 ***coroutine*** `getCourses()` 的方法。
 
-## Sitemap 对象
+# Sitemap 对象
 
 Sitemap 顾名思义就是网站地图。为了方便搜索引擎能够缓存到新的 Today at Apple 活动，Apple 为每个国家和地区，甚至每个零售店都提供了 Today at Apple 的 XML 网站地图，这可以通过 URL 直接访问：
 
@@ -567,7 +567,7 @@ Sitemap 设计了两种工作模式：
 
 工作模式是**自动判定**的，在导入 `modules.today` 时，将判断宏定义 `ASSURED_JSON` 是否存在并且合法，如果存在且合法，将判断是否已经存在定义好的常规活动列表。只要上述条件不满足，将使用 Match by Valid 模式，否则使用 Match by Assure 模式。
 
-### 实例化
+## 实例化
 
 要实例化 `Sitemap` 对象，你只需要给出想要查询哪个国家或地区的 Sitemap，可以通过给出 `rootPath` 或者 `flag` 来实例化。例如：
 
@@ -578,7 +578,7 @@ Sitemap 设计了两种工作模式：
 <Sitemap "/jp">
 ```
 
-### 方法
+## 方法
 
 * ***func*** `__eq__(self, other)`
 
@@ -619,11 +619,11 @@ Sitemap 设计了两种工作模式：
 
 
 
-## teleinfo 函数
+# teleinfo 函数
 
 此方法设计为将 `Course`，`Schedule` 和 `Collection ` 输出为一个漂亮的 Telegram 消息。
 
-### 参数
+## 参数
 
 * `course: Course = None`: 要输出的课程 `Course` 实例
 * `schedules: list[Schedule] = []`: 要输出的课程所包含的全部排课数组
@@ -631,7 +631,7 @@ Sitemap 设计了两种工作模式：
 * `userLang: bool = True`: 为真时输出中文，否则输出使用英语
 * `prior: list[str] = None`: 给出一个由国家或地区旗帜 emoji 组成的数组，从而可以在多个 `Schedule` 实例中，优先按照给定的国家或地区顺序选择一个作为输出参考
 
-### 返回值
+## 返回值
 
 * `text: str`: 输出文本，已经经过 MarkDown escape 处理
 * `image: str`: 输出使用的图片 URL
