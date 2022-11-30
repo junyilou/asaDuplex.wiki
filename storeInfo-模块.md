@@ -1,4 +1,4 @@
-## storeInfo
+# storeInfo
 
 storeInfo 模块是 Apple Store 零售店对象的具体实现，其目的是转换一个给定的零售店信息 JSON 文件 `DEFAULTFILE` 为可以在各 Python 代码中使用的 Apple Store 零售店对象 `Store`，它被使用在本库几乎所有的代码中。
 
@@ -36,7 +36,7 @@ storeInfo 模块是 Apple Store 零售店对象的具体实现，其目的是转
 
 
 
-## 搜索零售店
+# 搜索零售店
 
 * ***func*** `getStore(sid: int | str) -> Store`
 
@@ -170,39 +170,7 @@ storeInfo 模块是 Apple Store 零售店对象的具体实现，其目的是转
 
 
 
-## 美化输出
-
-* ***func*** `nameReplace(rstores: [Store], bold = False, number = True, final = "name", userLang = [None]) -> list[str]`
-
-  对于给定的一个零售店 `Store` 对象数组，将相近的零售店尽可能收缩，得到一个简短的结果。
-
-  * 如果 `bold` 为真，店名将用 `*` 包裹以在 Markdown 中加粗；
-  * 如果 `number` 为真，经过收缩的关键词会表示出其代表了几家零售店；
-  * 如果 `userLang` 为 `None`，按照国家或地区收缩的零售店会显示为一个旗帜 emoji；
-  * 如果 `userLang` 为 `True` 或 `False`，按照国家或地区收缩的零售店会显示为中文或者英文的地区名称；
-  * 如果 `userLang` 为一个包含 `None`, `True`, `False` 的数组，将按照上方的结果取空格合并；
-
-  对于无法被收缩的零售店，按照 `final` 的取值进行显示，默认直接取店名
-
-  ```python
-  >>> stores = [getStore(502), getStore(486), getStore(531), getStore(119), getStore(580)]
-  
-  >>> stores
-  [<Store 🇨🇳 Apple 成都万象城 (R502)>,
-   <Store 🇧🇪 Apple Brussels (R486)>,
-   <Store 🇨🇳 Apple 天一广场 (R531)>,
-   <Store 🇯🇵 Apple 渋谷 (R119)>,
-   <Store 🇨🇳 Apple 成都太古里 (R580)>]
-  
-  >>> nameReplace(stores, bold = True, number = True, final = "name", userLang = [None, False])
-  ['*🇧🇪 Belgium* (1)', '*四川* (2)', '*宁波* (1)', '渋谷']
-  ```
-
-  其中，比利时唯一一家门店按照 `userLang` 要求收缩为 "🇧🇪" 和 "Belgium"、两家成都门店被收缩为 "四川"（由于四川只有成都市门店，尽可能按照高等级收缩）、一家宁波市门店被收缩为 "宁波"，无法收缩的 Apple 渋谷 按照 `final` 要求显示为店名 "渋谷"
-
-
-
-## Store 对象
+# Store 对象
 
 * ***func*** `__init__(self, sid: int | str, dct: dict)`
 
@@ -294,3 +262,36 @@ storeInfo 模块是 Apple Store 零售店对象的具体实现，其目的是转
   比较方法，将断言 `other` 同样为 `Store` 对象，然后按照 `.sortkey` 比较大小。
 
   使用了 `functools.total_ordering` 装饰器，已经自动实现了其他比较方法
+
+
+
+
+# 美化输出
+
+* ***func*** `nameReplace(rstores: [Store], bold = False, number = True, final = "name", userLang = [None]) -> list[str]`
+
+  对于给定的一个零售店 `Store` 对象数组，将相近的零售店尽可能收缩，得到一个简短的结果。
+
+  * 如果 `bold` 为真，店名将用 `*` 包裹以在 Markdown 中加粗；
+  * 如果 `number` 为真，经过收缩的关键词会表示出其代表了几家零售店；
+  * 如果 `userLang` 为 `None`，按照国家或地区收缩的零售店会显示为一个旗帜 emoji；
+  * 如果 `userLang` 为 `True` 或 `False`，按照国家或地区收缩的零售店会显示为中文或者英文的地区名称；
+  * 如果 `userLang` 为一个包含 `None`, `True`, `False` 的数组，将按照上方的结果取空格合并；
+
+  对于无法被收缩的零售店，按照 `final` 的取值进行显示，默认直接取店名
+
+  ```python
+  >>> stores = [getStore(502), getStore(486), getStore(531), getStore(119), getStore(580)]
+  
+  >>> stores
+  [<Store 🇨🇳 Apple 成都万象城 (R502)>,
+   <Store 🇧🇪 Apple Brussels (R486)>,
+   <Store 🇨🇳 Apple 天一广场 (R531)>,
+   <Store 🇯🇵 Apple 渋谷 (R119)>,
+   <Store 🇨🇳 Apple 成都太古里 (R580)>]
+  
+  >>> nameReplace(stores, bold = True, number = True, final = "name", userLang = [None, False])
+  ['*🇧🇪 Belgium* (1)', '*四川* (2)', '*宁波* (1)', '渋谷']
+  ```
+
+  其中，比利时唯一一家门店按照 `userLang` 要求收缩为 "🇧🇪" 和 "Belgium"、两家成都门店被收缩为 "四川"（由于四川只有成都市门店，尽可能按照高等级收缩）、一家宁波市门店被收缩为 "宁波"，无法收缩的 Apple 渋谷 按照 `final` 要求显示为店名 "渋谷"
