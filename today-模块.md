@@ -286,7 +286,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
 * `special: bool`: 是否为特别课程
 
-* `talents: list[Talent]`: 课程嘉宾的 `Talent` 对象组；如果课程没有嘉宾，则该项为 `None`
+* `talents: list[Talent]`: 课程嘉宾的 `Talent` 对象组；如果课程没有嘉宾，则该项为 `[]`
 
 * `url: str`: 课程 URL
 
@@ -309,6 +309,17 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
   获得课程中的媒体信息，其中 `accept` 参数为接受的文件扩展名列表。
 
   如果 `accept` 为 `None`，使用默认接受扩展名列表，为宏定义 `ACCEPT`
+
+  ```python
+  >>> course.elements(accept = ["jpg"])
+  ['https://digitalassets-taa.cdn-apple.com/prod/video/photo-lab-directing-portrait-ambient/2020-04/photo-lab-directing-portrait-ambient-us-4082020_16x9.jpg',
+   'https://digitalassets-taa.cdn-apple.com/prod/video/photo-lab-directing-portrait-ambient/2020-04/photo-lab-directing-portrait-ambient-us-4082020_4x5.jpg',
+   'https://digitalassets-taa.cdn-apple.com/prod/image/photo-lab-directing-portrait-ww/2020-03/09bc55d1-0a62-4eed-8cd5-3f4511e857ab__16x9.jpg',
+   'https://digitalassets-taa.cdn-apple.com/prod/image/photo-lab-directing-portrait-ww/2020-03/29a29970-2a6c-49e3-9fb4-8b146f3df6f8__4x5.jpg',
+   'https://digitalassets-taa.cdn-apple.com/prod/video/photo-lab-directing-portrait-trailer2/2020-04/photo-lab-directing-portrait-trailer2-tpl-cn-3102020_16x9.jpg']
+  ```
+
+  按照 `accept` 要求，只获得了找到 `jpg` 扩展名的链接
 
 * ***coroutine*** `getSchedules(self, store, ensure = True, semaphore = None)`
 
@@ -395,15 +406,15 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
   >>> await schedule.course.getSchedule(Store(sid = 824))
   ```
 
-* `rootPath: str`: 由于从 `Course` 请求课程时，可能导致 `rootPath` 变更，将重复赋值
+* `rootPath: str`: 由于从 `Course` 请求排课时，可能导致 `rootPath` 变更，将重复赋值
 
-* `flag: str`: 由于从 `Course` 请求课程时，可能导致 `flag` 变更，将重复赋值
+* `flag: str`: 由于从 `Course` 请求排课时，可能导致 `flag` 变更，将重复赋值
 
 * `serial: dict`: 该 `Schedule` 实例的序列化信息
 
 * `timezone: str`: 课程开始结束时间的 ISO 时区
 
-* `tzinfo: zoneinfo.Zoneinfo`: 课程时区的 ZoneInfo 实例，这要求使用 Python 3.9 及以上
+* `tzinfo: zoneinfo.Zoneinfo`: 课程时区的 Zoneinfo 实例，这要求使用 Python 3.9 及以上
 
 * `timeStart: datetime.datetime`: 带有时区信息的课程开始时间的 datetime 实例，如果 `tzinfo` 属性不正确，为 `None`
 
@@ -500,10 +511,10 @@ https://www.apple.com/jp/today/collection/kids-code-with-apple
      'https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-sg-20220119_768x432.mp4']}}
   ```
 
-* `collaboration: list[dict]`: 系列合作伙伴；如果系列没有合作伙伴，则该项为 `None`
+* `collaborations: list[dict]`: 系列合作伙伴；如果系列没有合作伙伴，则该项为 `[]`
 
   ```python
-  >>> collection.collaboration
+  >>> collection.collaborations
   [{'description': 'The Singapore Tourism Board (STB) works in partnership to differentiate Singapore and bring the Passion Made Possible brand to life, by inspiring people to share and deepen their passions.',
     'logo': 'https://digitalassets-taa.cdn-apple.com/en/sg/explore-iconic-singapore-talent-6841178128145646285-wwexplore-iconic-singapore-talent-6841178128145646285-wwavatar.png',
     'name': 'Singapore Tourism Board',
@@ -516,13 +527,28 @@ https://www.apple.com/jp/today/collection/kids-code-with-apple
 
   相等比较方法。
 
-  当且仅当两个实例的 `name`, `slug` 和 `rootPath` 均相同时才返回相等
+  当且仅当两个实例的 `slug` 和 `rootPath` 均相同时才返回相等
 
 * ***func*** `elements(self, accept = None)`
 
   获得系列中的媒体信息，其中 `accept` 参数为接受的文件扩展名列表。
 
   如果 `accept` 为 `None`，使用默认接受扩展名列表，为宏定义 `ACCEPT`
+
+  ```python
+  >>> collection.elements()
+  ['https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-sg-20220119_16x9.jpg',
+   'https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-sg-20220119_4x5.jpg',
+   'https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-sg-20220119_2880x1620.mp4',
+   'https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-sg-20220119_1444x812.mp4',
+   'https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-sg-20220119_950x1188.mp4',
+   'https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-sg-20220119_1088x612.mp4',
+   'https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-sg-20220119_768x432.mp4',
+   'https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-sg-20220119_475x594.mp4',
+   'https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-wwrediscover-iconic-singapore-wwrediscover-iconic-singapore-en-sg_16x9.jpg',
+   'https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-wwrediscover-iconic-singapore-wwrediscover-iconic-singapore-en-sg_4x5.jpg',
+   'https://digitalassets-taa.cdn-apple.com/en/sg/explore-iconic-singapore-talent-6841178128145646285-wwexplore-iconic-singapore-talent-6841178128145646285-wwavatar.png']
+  ```
 
 * ***coroutine*** `getSchedules(self, store, ensure = True, semaphore = None)`
 
@@ -548,13 +574,13 @@ https://www.apple.com/today/sitemap.xml
 
 比较有意思的是，Sitemap 有时候会包含一些还没有任何排课的未来活动，这甚至可能包括未来一个月以上将会开展的活动，有时候还会包含一些计划开展但是最终又没有开展的看似是一些草稿的活动。为了能够捕捉到这些有意思的未来活动，设计了 Sitemap 对象。
 
-Sitemap 设计了两种工作模式：
+`Sitemap` 设计了两种工作模式：
 
 * 只寻找未来将要开展的**特别活动**，称为 `Match by Valid` 模式。
 
   Today at Apple 的特别活动通常在 `slug` 当中会包含一个日期字符串，类似于 `083122`，表示这场活动将在 2022 年 8 月 31 日开展。年、月、日的顺序是不固定的，且年可能写为 22 也可能写为 2022
 
-  `Match by Valid` 模式将会读取 Sitemap 当中的全部 URL，并且找出 `slug` 中含有这种日期的 URL，并进行一个日期计算。日期计算设计为，如果日期字符串可能表示的日期在运行之日的过去 7 天以内，或者超过运行时间（但是不得超过运行时间一年以上），则认为是一种可行的日期
+  `Match by Valid` 模式将会读取 Sitemap 当中的全部 URL，并且找出 `slug` 中含有这种日期的 URL，并进行一个日期计算。日期计算设计为，如果日期字符串可能表示的日期在运行之日的过去 7 天以内，或者在运行时间后（但是不得在未来一年以上），则认为是一种可行的日期
 
   假设当前时间为 2022 年 11 月 20 日，并且获得了一个字符串为 "111222"，这可能会代表以下四种日期：
 
@@ -563,15 +589,17 @@ Sitemap 设计了两种工作模式：
   * 2011 年 22 月 12 日（不合法，并且通常认为不会按照年、日、月这样的顺序来编写日期）
   * 2011 年 12 月 22 日（已经超过现在 7 天以上）
 
-  那么这样的活动被认为是可以包含的
+  只要有一种日期接受，就认为该活动是可以包含的
 
 * 寻找所有**非特别**的活动，称为 `Match by Assure` 模式。
 
-  使用这种模式，必须要给出一个文件 `ASSURED_JSON`，在这之中，定义哪些课程属于已知的常规活动，并且不应该被认为是特别活动，否则一切活动均视为可以包含的活动
+  使用这种模式，必须要给出一个文件路径 `ASSURED_JSON`，在这之中，定义哪些课程属于已知的常规活动，并且不应该被认为是特别活动，否则其他的一切活动均视为可以包含的活动
 
   这样的模式不会限制活动 `slug` 必须包含一个日期，因此，对于某些特别的但是又会常规开展的而不是只开展一次的独特活动，也可以被这种模式匹配到
 
-工作模式是**自动判定**的，在导入 `modules.today` 时，将判断宏定义 `ASSURED_JSON` 是否存在并且合法，如果存在且合法，将判断是否已经存在定义好的常规活动列表。只要上述条件不满足，将使用 Match by Valid 模式，否则使用 Match by Assure 模式。
+工作模式是**自动判定**的，在导入 `modules.today` 时，将判断宏定义 `ASSURED_JSON` 的路径文件是否存在并且合法，如果存在且合法，将判断是否已经存在定义好的常规活动列表。只要上述条件不满足，将使用 Match by Valid 模式，否则使用 Match by Assure 模式。
+
+`ASSURED_JSON` 默认为 `Retail/savedEvent.json`，已经在本库中提供。
 
 ### 实例化
 
@@ -619,7 +647,7 @@ Sitemap 设计了两种工作模式：
 
   * `<Schedule 7000703921149083904 of 7000703921149083904, 12/8 18:30-19:30 @ Online>` 是一个在运行时仍然开放预约的排课，故返回了排课实例，而不是课程实例
   * `<Course 6986666560853541833 "バーチャルスタジオ：秋山かおりに学ぶ色と素材の魅力", "virtual-session-kaori-akiyama-112922", Collection <ビジネスに創造性を>>` 是一个在 11 月 29 日开展的课程，但是运行时已经超过了 11 月 29 日，Apple 官网不再提供排课，故只能保留一个课程实例
-  * `<Course 6946051534032306650 "ミュージックスキル：ケイティ・ペリーをリミックスしよう", "music-skills-remix-katy-perry">` 运行本示例时使用的是 `Make by Assure` 模式，这个活动并不被认为是常规活动，因此依然得到了保留，但同时，他的 URL 中也并不包含日期，因此不会尝试选择使用排课（在太多的排课中，无法给出一个有实际意义的排课，故选择保留为一个课程实例）
+  * `<Course 6946051534032306650 "ミュージックスキル：ケイティ・ペリーをリミックスしよう", "music-skills-remix-katy-perry">` 运行本示例时使用的是 `Match by Assure` 模式，这个活动并不被认为是常规活动，因此依然得到了保留，但同时，他的 URL 中也并不包含日期，因此不会尝试选择使用排课（在太多的排课中，无法给出一个有实际意义的排课，故选择保留为一个课程实例）
 
   `Sitemap` 对象没有提供其他的属性和方法。
 
@@ -627,13 +655,13 @@ Sitemap 设计了两种工作模式：
 
 ## teleinfo 函数
 
-此方法设计为将 `Course`，`Schedule` 和 `Collection ` 输出为一个漂亮的 Telegram 消息。
+此方法设计为将 `Course`，`Schedule` 和 `Collection` 输出为一个漂亮的 Telegram 消息。
 
 ### 参数
 
 * `course: Course = None`: 要输出的课程 `Course` 实例
 * `schedules: list[Schedule] = []`: 要输出的课程所包含的全部排课数组
-* `collection: Collection = None`: 要输出的系列 `Collection` 实例，请注意，`Course` 和 `Collection` 只应该给出一个
+* `collection: Collection = None`: 要输出的系列 `Collection` 实例，请注意，`course` 和 `collection` 参数只应该给出一个
 * `userLang: bool = True`: 为真时输出中文，否则输出使用英语
 * `prior: list[str] = None`: 给出一个由国家或地区旗帜 emoji 组成的数组，从而可以在多个 `Schedule` 实例中，优先按照给定的国家或地区顺序选择一个作为输出参考
 
@@ -642,3 +670,45 @@ Sitemap 设计了两种工作模式：
 * `text: str`: 输出文本，已经经过 MarkDown escape 处理
 * `image: str`: 输出使用的图片 URL
 * `keyboard: list[list[str]]`: 输出一行超链接按钮
+
+### 结果示例
+
+一个课程和给出的几个排课的综合输出
+
+```python
+>>> course = await parseURL("https://www.apple.com/hk/today/event/photo-lab-directing-portrait", coro = True)
+>>> schedules = await course.getRootSchedules()
+>>> schedules = [i for j in schedules for i in j] # 解开一层数组嵌套
+>>> text, image, keyboard = teleinfo(course = course, schedules = schedules)
+
+>>> text
+'\\#TodayatApple 新课程\n\n*光影实验室：执导拍摄人像*\n\n🗺️ ifc mall、Causeway Bay、Canton Road、apm Hong Kong\n🕘 12 月 1 日 14:30 – 15:30 起，共 13 次排课\n\n*课程简介*\n学习创作风格鲜明的黑白人像照的技术，尝试各种拍照姿势，并进一步学习如何在 iPhone 上甄选你的照片。你将跟着 Apple Creative 培训师的一系列指引，从不同的角度，聚焦不同的姿势，捕捉你的拍摄对象的个性。然后，探索一张精彩照片所需具备的要素，并将你的最佳作品和他人分享。带上你的 iPhone，或由我们提供。'
+
+>>> image
+'https://digitalassets-taa.cdn-apple.com/prod/image/photo-lab-directing-portrait-ww/2020-03/09bc55d1-0a62-4eed-8cd5-3f4511e857ab__16x9.jpg?output-format=jpg&output-quality=80&resize=1280:*'
+
+>>> keyboard
+[[['预约课程',
+   'https://www.apple.com/hk/today/event/photo-lab-directing-portrait/6991671831225026729/?sn=R673'],
+  ['下载图片',
+   'https://digitalassets-taa.cdn-apple.com/prod/image/photo-lab-directing-portrait-ww/2020-03/09bc55d1-0a62-4eed-8cd5-3f4511e857ab__16x9.jpg']]]
+```
+
+一个课程系列的综合输出，设置语言为英语
+
+```python
+>>> collection = await parseURL("https://www.apple.com/sg/today/collection/rediscover-iconic-singapore/", coro = True)
+>>> text, image, keyboard = teleinfo(collection = collection, userLang = False)
+
+>>> text
+'\\#TodayatApple Collection\n\n*Explore Iconic Singapore*\n\n*Description*\nCapture iconic Singapore through a fresh lens using iPhone\\. Join us on photo tours as we head out to explore timeless Emerald Hill, the modern cityscape of Marina Bay, magical Jewel Changi Airport and more\\. To get ready, sign up for Skills sessions to brush up on the basics\\.\n\n*In collaboration with*\n[Singapore Tourism Board](https://www.visitsingapore.com/)'
+
+>>> image
+https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-wwrediscover-iconic-singapore-wwrediscover-iconic-singapore-en-sg_16x9.jpg?output-format=jpg&output-quality=80&resize=1280:*
+
+>>> keyboard
+[[['Learn More',
+   'https://www.apple.com/sg/today/collection/rediscover-iconic-singapore/'],
+  ['Poster',
+   'https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-wwrediscover-iconic-singapore-wwrediscover-iconic-singapore-en-sg_16x9.jpg']]]
+```
