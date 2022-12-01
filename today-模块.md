@@ -78,7 +78,7 @@
 每个 Apple Store 零售店为一个 `Store` 实例，要初始化一个 `Store` 实例，你应当给出以下任一：
 
 * 指定 `raw` 参数，这是来自 Today at Apple 官网 API 的字典
-* 指定 `sid` 参数，这将尝试调用 `StoreID(sid)[0]` 以获得第一个符合提供的零售店编号的 `storeInfo.Store` 对象，从 `storeInfo` 中获得相关内容
+* 指定 `sid` 参数，这将尝试调用在 `storeInfo.py` 中设计的 `StoreID(sid)[0]`，按给出的零售店编号搜索零售店，获得第一个符合提供的零售店的 `storeInfo.Store` 实例并从中获得相关内容，你可在 [Wiki](https://github.com/junyilou/asaduplex/wiki/storeInfo-模块#store-对象) 中参考 `storeInfo` 里 `Store` 对象的更多细节
 * 指定 `store` 参数，如果已经有 `storeInfo.Store` 实例，可以直接作为参数给出
 
 下面的属性和方法展示将以此实例为例。
