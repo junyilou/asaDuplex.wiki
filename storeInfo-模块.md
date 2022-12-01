@@ -1,6 +1,6 @@
 # storeInfo
 
-storeInfo 模块是 Apple Store 零售店对象的具体实现，其目的是转换一个给定的零售店信息 JSON 文件 `DEFAULTFILE` 为可以在各 Python 代码中使用的 Apple Store 零售店对象 `Store`，它被使用在本库几乎所有的代码中。
+storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换一个给定的零售店信息 JSON 文件 `DEFAULTFILE` 为可以在各 Python 代码中使用的 Apple Store 零售店类 `Store`，它被使用在本库几乎所有的代码中。
 
 在数据文件中，一个零售店的基本字典如下：
 
@@ -170,7 +170,7 @@ storeInfo 模块是 Apple Store 零售店对象的具体实现，其目的是转
 
 
 
-# Store 对象
+# Store 类
 
 * ***func*** `__init__(self, sid: int | str, dct: dict)`
 
@@ -228,7 +228,7 @@ storeInfo 模块是 Apple Store 零售店对象的具体实现，其目的是转
 
   从 Apple 官网获取零售店详细信息的协程。
 
-  * 如果 `session` 为 `None`，创建新线程，否则尝试使用给出的 `aiohttp` 线程对象；
+  * 如果 `session` 为 `None`，创建新线程，否则尝试使用给出的 `aiohttp` 线程实例；
   * 如果 `mode` 为 "url"，只给出获取详细信息的 API 地址；
   * 如果 `mode` 为 "hours"，只给出零售店的 NSO 状态、正常营业时间和特别营业时间；
   * 如果 `mode` 为 "dict"，给出包括联系电话、地址、时区、坐标和营业时间信息；
@@ -259,7 +259,7 @@ storeInfo 模块是 Apple Store 零售店对象的具体实现，其目的是转
 
 * ***func*** `__ge__(self, other)`
 
-  比较方法，将断言 `other` 同样为 `Store` 对象，然后按照 `.sortkey` 比较大小。
+  比较方法，将断言 `other` 同样为 `Store` 实例，然后按照 `.sortkey` 比较大小。
 
   使用了 `functools.total_ordering` 装饰器，已经自动实现了其他比较方法
 
@@ -270,7 +270,7 @@ storeInfo 模块是 Apple Store 零售店对象的具体实现，其目的是转
 
 * ***func*** `nameReplace(rstores: [Store], bold = False, number = True, final = "name", userLang = [None]) -> list[str]`
 
-  对于给定的一个零售店 `Store` 对象数组，将相近的零售店尽可能收缩，得到一个简短的结果。
+  对于给定的一个零售店 `Store` 实例数组，将相近的零售店尽可能收缩，得到一个简短的结果。
 
   * 如果 `bold` 为真，店名将用 `*` 包裹以在 Markdown 中加粗；
   * 如果 `number` 为真，经过收缩的关键词会表示出其代表了几家零售店；
