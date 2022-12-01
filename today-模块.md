@@ -1,12 +1,12 @@
 # today
 
-本文介绍的是 `modules/today.py` 模块，提供了几种 Today at Apple 对象。
+本文介绍的是 `modules/today.py` 模块，提供了几种 Today at Apple 类。
 
 # 模块操作
 
-## 使用异步对象
+## 使用异步类
 
-`today.py` 定义的课程 `Course` 对象、排课 `Schedule` 对象、系列 `Collection` 对象均为 `asyncObject` 的子类。他们的初始化函数被设计为一个**异步**函数，这是为了允许通过传递必要参数手动实例化对象，例如：
+`today.py` 定义的课程 `Course` 类、排课 `Schedule` 类、系列 `Collection` 类均为 `asyncObject` 的子类。他们的初始化函数被设计为一个**异步**函数，这是为了允许通过传递必要参数手动实例化类，例如：
 
 ```python
 >>> await Course(slug = "art-skills-getting-started-procreate", rootPath = "/cn")
@@ -23,11 +23,11 @@
 <Collection "Kids Code with Apple", "kids-code-with-apple", "/sg">
 ```
 
-为了实现这一特征，定义了 `asyncObject` 类，其目的是在实例化对象时，等待协程 `__new__(cls)`，在 `__new__` 中等待 `__init__`，从而实现异步实例化。
+为了实现这一特征，定义了 `asyncObject` 类，其目的是在实例化类时，等待协程 `__new__(cls)`，在 `__new__` 中等待 `__init__`，从而实现异步实例化。
 
-## 识别 URL 以实例化对象
+## 识别 URL 以实例化类
 
-代码中已经设计了一个自动识别  Today at Apple URL 并返回对应的课程、排课或系列对象的方法 `parseURL`。
+代码中已经设计了一个自动识别  Today at Apple URL 并返回对应的课程、排课或系列类的方法 `parseURL`。
 
 * ***func*** `parseURL(url, coro = False)`
 
@@ -45,18 +45,18 @@
    'url': 'https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/7000703921149083904/?sn=R718'}
   ```
 
-  如果 `coro` 为真，则会返回一个实例化后的对象：
+  如果 `coro` 为真，则会返回一个实例化后的类：
 
   ```python
   >>> await parseURL("https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/7000703921149083904/?sn=R718", coro = True)
   <Schedule 7000703921149083904 of 7000703921149083904, 12/8 18:30-19:30 @ Online>
   ```
 
-  要快速从 URL 获得对象，应该设置 `coro` 为 `True`，然后通过 `await` 等待
+  要快速从 URL 获得类，应该设置 `coro` 为 `True`，然后通过 `await` 等待
 
-## 快速获取对象
+## 快速获取实例
 
-为了尽可能的保留信息，如果你通过下方描述的「快速获取方法」实例化对象，或者经由本代码内部实例化的对象，均会被保存到一个全局字典  `savedToday` 中，从而稍后可以直接利用已经在之前实例化的实例。
+为了尽可能的保留信息，如果你通过下方描述的「快速获取方法」实例化类，或者经由本代码内部实例化的类，均会被保存到一个全局字典  `savedToday` 中，从而稍后可以直接利用已经在之前实例化的类。
 
 例如，如果你已经实例化了排课 `7000703921149083904`，那么在稍后可以通过：
 
@@ -65,20 +65,20 @@
 <Schedule 7000703921149083904 of 7000703921149083904, 12/8 18:30-19:30 @ Online>
 ```
 
-来直接获得保存的对象。本代码中设计了 `getStore()`、`getCourse()`、`getSchedule()` 和 `getCollection()`。
+来直接获得保存的类。本代码中设计了 `getStore()`、`getCourse()`、`getSchedule()` 和 `getCollection()`。
 
-# 对象实现
+# 类的实现
 
-## Store 对象
+## Store 类
 
-> 请注意，如无特殊说明，本章中的 `Store` 对象指 `modules.today.Store`，而非 `storeInfo.Store`
+> 请注意，如无特殊说明，本章中的 `Store` 类指 `modules.today.Store`，而非 `storeInfo.Store`
 
 ### 实例化
 
 每个 Apple Store 零售店为一个 `Store` 实例，要初始化一个 `Store` 实例，你应当给出以下任一：
 
 * 指定 `raw` 参数，这是来自 Today at Apple 官网 API 的字典
-* 指定 `sid` 参数，这将尝试调用在 `storeInfo.py` 中设计的 `StoreID(sid)[0]`，按给出的零售店编号搜索零售店，获得第一个符合提供的零售店的 `storeInfo.Store` 实例并从中获得相关内容，你可在 [Wiki](https://github.com/junyilou/asaduplex/wiki/storeInfo-模块#store-对象) 中参考 `storeInfo` 里 `Store` 对象的更多细节
+* 指定 `sid` 参数，这将尝试调用在 `storeInfo.py` 中设计的 `StoreID(sid)[0]`，按给出的零售店编号搜索零售店，获得第一个符合提供的零售店的 `storeInfo.Store` 实例并从中获得相关内容，你可在 [Wiki](https://github.com/junyilou/asaduplex/wiki/storeInfo-模块#store-类) 中参考 `storeInfo` 里 `Store` 类的更多细节
 * 指定 `store` 参数，如果已经有 `storeInfo.Store` 实例，可以直接作为参数给出
 
 下面的属性和方法展示将以此实例为例。
@@ -186,7 +186,7 @@
   [40.80916, -74.06739]
   ```
 
-## Talent 对象
+## Talent 类
 
 表示一个 Today at Apple 课程的嘉宾，其只具备一些属性，没有操作方法。
 
@@ -198,11 +198,11 @@
 * `image: str`: 嘉宾的配图，此项目可能为 `None`
 * `links: dict`: 嘉宾的链接，这包括他的网站链接或社交媒体链接，字典键为链接类型
 
-## Course 对象
+## Course 类
 
 ### 实例化
 
-每个课程为一个 `Course` 实例，**强烈推荐**使用本文已介绍的 `parseURL` 实例化 `Course` 对象。要手动初始化一个 `Course` 实例，你必须给出 `slug` 和 `rootPath`，分别表示课程的 URL 号和所在区域代码。请参考下面的 Today at Apple 排课 URL：
+每个课程为一个 `Course` 实例，**强烈推荐**使用本文已介绍的 `parseURL` 实例化 `Course` 类。要手动初始化一个 `Course` 实例，你必须给出 `slug` 和 `rootPath`，分别表示课程的 URL 号和所在区域代码。请参考下面的 Today at Apple 排课 URL：
 
 ```
 https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/7000703921149083904/?sn=R718
@@ -216,7 +216,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
   请注意，后续的 `7000703921149083904` 为排课编号，而不是课程编号（两者可能相同），排课编号可以不存在，不存在时，Apple 官网将给出「课程不可用」提示，但该提示可以忽略
 
-**极不推荐**通过手动给出 `raw`，`moreAbout` 和 `talents` 以手动实例化课程对象，你应该始终优先通过给出 `slug` 和 `rootPath` 让代码实例化课程对象。
+**极不推荐**通过手动给出 `raw`，`moreAbout` 和 `talents` 以手动实例化课程类，你应该始终优先通过给出 `slug` 和 `rootPath` 让代码实例化课程类。
 
 下面的属性和方法展示将以此实例为例。
 
@@ -247,8 +247,8 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
   ```python
   >>> course.description
-  {'long': '学习创作风格鲜明的黑白人像照的技术，尝试各种拍照姿势，并进一步学习如何在 iPhone 上甄选你的照片。你将跟着 Apple Creative 培训师的一系列指引，从不同的角度，聚焦不同的姿势，捕捉你的拍摄对象的个性。然后，探索一张精彩照片所需具备的要素，并将你的最佳作品和他人分享。带上你的 iPhone，或由我们提供。',
-   'medium': '学习创作风格鲜明的黑白人像照的技术，尝试各种拍照姿势，并进一步学习如何在 iPhone 上甄选你的照片。你将跟着 Apple Creative 培训师的一系列指引，从不同的角度，聚焦不同的姿势，捕捉你的拍摄对象的个性。然后，探索一张精彩照片所需具备的要素，并将你的最佳作品和他人分享。带上你的 iPhone，或由我们提供。',
+  {'long': '学习创作风格鲜明的黑白人像照的技术，尝试各种拍照姿势，并进一步学习如何在 iPhone 上甄选你的照片。你将跟着 Apple Creative 培训师的一系列指引，从不同的角度，聚焦不同的姿势，捕捉你的拍摄类的个性。然后，探索一张精彩照片所需具备的要素，并将你的最佳作品和他人分享。带上你的 iPhone，或由我们提供。',
+   'medium': '学习创作风格鲜明的黑白人像照的技术，尝试各种拍照姿势，并进一步学习如何在 iPhone 上甄选你的照片。你将跟着 Apple Creative 培训师的一系列指引，从不同的角度，聚焦不同的姿势，捕捉你的拍摄类的个性。然后，探索一张精彩照片所需具备的要素，并将你的最佳作品和他人分享。带上你的 iPhone，或由我们提供。',
    'short': '在 iPhone 上创作风格鲜明的黑白摄影作品，探寻有格调的拍照姿势，并进一步学习如何甄选你的照片。'}
   ```
 
@@ -286,7 +286,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
 * `special: bool`: 是否为特别课程
 
-* `talents: list[Talent]`: 课程嘉宾的 `Talent` 对象组；如果课程没有嘉宾，则该项为 `[]`
+* `talents: list[Talent]`: 课程嘉宾的 `Talent` 类组；如果课程没有嘉宾，则该项为 `[]`
 
 * `url: str`: 课程 URL
 
@@ -363,11 +363,11 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
   在上面的示例中，手动给出了 `rootPath = "/sg"`，则虽然 `course` 是一个中国内地的课程实例，但将查询该课程在新加坡的全部排课。返回一个包含三个 `Schedule` 数组的数组
 
-## Schedule 对象
+## Schedule 类
 
 ### 实例化
 
-每个排课为一个 `Schedule` 实例，**强烈推荐**使用本文已介绍的 `parseURL` 实例化 `Schedule` 对象。要手动初始化一个 `Schedule` 实例，你必须给出 `slug`,  `rootPath` 和 `scheduleId`，分别表示课程的 URL 号、所在区域代码和课程数字编号。请参考下面的 Today at Apple 排课 URL：
+每个排课为一个 `Schedule` 实例，**强烈推荐**使用本文已介绍的 `parseURL` 实例化 `Schedule` 类。要手动初始化一个 `Schedule` 实例，你必须给出 `slug`,  `rootPath` 和 `scheduleId`，分别表示课程的 URL 号、所在区域代码和课程数字编号。请参考下面的 Today at Apple 排课 URL：
 
 ```
 https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/7000703921149083904/?sn=R718
@@ -377,7 +377,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 * 在课程 URL 中，`exclusive-hidehito-aoki-120822` 为 `slug`
 * 在课程 URL 中，`7000703921149083904` 为 `scheduleId`
 
-**极不推荐**通过手动给出 `raw`，`store` 和 `course` 以手动实例化排课对象，你应该始终优先通过给出 `slug`, `rootPath` 和 `scheduleId` 让代码实例化课程对象。
+**极不推荐**通过手动给出 `raw`，`store` 和 `course` 以手动实例化排课类，你应该始终优先通过给出 `slug`, `rootPath` 和 `scheduleId` 让代码实例化课程类。
 
 下面的属性和方法展示将以此实例为例。
 
@@ -388,11 +388,11 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
 ### 属性
 
-每个 `Schedule` 均一定会有一个对应关联的 `Course` 和 `Store` 对象，代表其排课对应的课程和其举办的零售店。
+每个 `Schedule` 均一定会有一个对应关联的 `Course` 和 `Store` 类，代表其排课对应的课程和其举办的零售店。
 
-`Schedule` 对象不是 `Course` 对象的子类，实际上，他依然是 `asyncObject`  的子类，但为了方便属性访问，在 `Schedule` 对象初始化时，将会继承其对应的 `Course` 的全部属性。
+`Schedule` 类不是 `Course` 类的子类，实际上，他依然是 `asyncObject` 的子类，但为了方便属性访问，在 `Schedule` 类初始化时，将会继承其对应的 `Course` 的全部属性。
 
-除了 `Course` 对象拥有的属性，`Schedule` 对象还拥有：
+除了 `Course` 类拥有的属性，`Schedule` 类还拥有：
 
 * `store: Store`: 对应的 `Store` 实例
 
@@ -459,11 +459,11 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
   格式化课程结束时间为指定的格式。由于一般不希望重复写出日期，默认格式不再包含日期。
 
-## Collection 对象
+## Collection 类
 
 ### 实例化
 
-每个系列为一个 `Collection` 实例，**强烈推荐**使用本文已介绍的 `parseURL` 实例化 `Collection` 对象。要手动初始化一个 `Collection` 实例，你必须给出 `slug` 和  `rootPath`，分别表示排课的 URL 号和所在区域代码。请参考下面的 Today at Apple 系列 URL：
+每个系列为一个 `Collection` 实例，**强烈推荐**使用本文已介绍的 `parseURL` 实例化 `Collection` 类。要手动初始化一个 `Collection` 实例，你必须给出 `slug` 和  `rootPath`，分别表示排课的 URL 号和所在区域代码。请参考下面的 Today at Apple 系列 URL：
 
 ```
 https://www.apple.com/jp/today/collection/kids-code-with-apple
@@ -560,11 +560,25 @@ https://www.apple.com/jp/today/collection/kids-code-with-apple
 
   如果 `rootPath` 为 `None`，则默认获得该实例课程所在国家或地区的全部排课，否则按照给出的 `rootPath` 请求
 
-请留意，即使这样的需求似乎非常合理：Apple 官方并没有提供查询一个系列所包含的课程的方法，故 `Collection` 对象也没有类似于 ***coroutine*** `getCourses()` 的方法。
+请留意，即使这样的需求似乎非常合理：Apple 官方并没有提供查询一个系列所包含的课程的方法，故 `Collection` 类也没有类似于 ***coroutine*** `getCourses()` 的方法。
 
 # 其他工具
 
-## Sitemap 对象
+## TodayEncoder 类
+
+`TodayEncoder` 是 `json.JSONEncoder` 的子类，使得你可以将 `Store`、`Course`、`Schedule`、`Collection` 和 `Talent` 实例 JSON 序列化。
+
+这些类均定义了一个属性 `raw`，通常是来自 Apple 官网的元数据（或者元数据的较重要的一部分），包含了 Apple 官网给出的全部信息（有一些并没有包括在对象的属性中）。当使用 `TodayEncoder` 类对 `Store`、`Course`、`Schedule`、`Collection` 和 `Talent` 实例进行编码时，将直接使用他们的 `raw` 属性。另外，`storeInfo.Store` 类（在本代码中，称为 `Raw_Store` 类），也具有 `raw` 属性。
+
+TodayEncoder 默认设置了 `ensure_ascii` 为假，这是因为这些类中经常包含非 ASCII 字符。
+
+```python
+>>> store = Store(sid = 718)
+>>> json.dumps(store, cls = TodayEncoder)
+'{"raw_store": {"alter": "Tokyo Chiyoda Chiyoda-ku", "city": "千代田区", "dates": "2019-09-07", "flag": "🇯🇵", "modified": "07 Jan 2022 08:59:08", "name": ["Marunouchi"], "state": "東京都", "timezone": "Asia/Tokyo", "website": "marunouchi"}, "sid": "R718", "name": "丸の内", "slug": "marunouchi", "rootPath": "/jp", "timezone": "Asia/Tokyo", "flag": "🇯🇵", "url": "https://www.apple.com/jp/retail/marunouchi", "coord": null, "today": "https://www.apple.com/jp/today/marunouchi", "calendar": "https://www.apple.com/jp/today/calendar/marunouchi", "serial": {"sid": "R718"}}'
+```
+
+## Sitemap 类
 
 Sitemap 顾名思义就是网站地图。为了方便搜索引擎能够缓存到新的 Today at Apple 活动，Apple 为每个国家和地区，甚至每个零售店都提供了 Today at Apple 的 XML 网站地图，这可以通过 URL 直接访问：
 
@@ -572,7 +586,7 @@ Sitemap 顾名思义就是网站地图。为了方便搜索引擎能够缓存到
 https://www.apple.com/today/sitemap.xml
 ```
 
-比较有意思的是，Sitemap 有时候会包含一些还没有任何排课的未来活动，这甚至可能包括未来一个月以上将会开展的活动，有时候还会包含一些计划开展但是最终又没有开展的看似是一些草稿的活动。为了能够捕捉到这些有意思的未来活动，设计了 Sitemap 对象。
+比较有意思的是，Sitemap 有时候会包含一些还没有任何排课的未来活动，这甚至可能包括未来一个月以上将会开展的活动，有时候还会包含一些计划开展但是最终又没有开展的看似是一些草稿的活动。为了能够捕捉到这些有意思的未来活动，设计了 Sitemap 类。
 
 `Sitemap` 设计了两种工作模式：
 
@@ -603,7 +617,7 @@ https://www.apple.com/today/sitemap.xml
 
 ### 实例化
 
-要实例化 `Sitemap` 对象，你只需要给出想要查询哪个国家或地区的 Sitemap，可以通过给出 `rootPath` 或者 `flag` 来实例化。例如：
+要实例化 `Sitemap` 类，你只需要给出想要查询哪个国家或地区的 Sitemap，可以通过给出 `rootPath` 或者 `flag` 来实例化。例如：
 
 ```python
 >>> sitemap = Sitemap(slug = "/kr")
@@ -620,7 +634,7 @@ https://www.apple.com/today/sitemap.xml
 
 * ***coroutine*** `getObjects(self)`
 
-  获得 Sitemap 中符合工作模式的全部对象。
+  获得 Sitemap 中符合工作模式的全部类。
 
   ```python
   >>> await sitemap.getObjects()
@@ -649,7 +663,7 @@ https://www.apple.com/today/sitemap.xml
   * `<Course 6986666560853541833 "バーチャルスタジオ：秋山かおりに学ぶ色と素材の魅力", "virtual-session-kaori-akiyama-112922", Collection <ビジネスに創造性を>>` 是一个在 11 月 29 日开展的课程，但是运行时已经超过了 11 月 29 日，Apple 官网不再提供排课，故只能保留一个课程实例
   * `<Course 6946051534032306650 "ミュージックスキル：ケイティ・ペリーをリミックスしよう", "music-skills-remix-katy-perry">` 运行本示例时使用的是 `Match by Assure` 模式，这个活动并不被认为是常规活动，因此依然得到了保留，但同时，他的 URL 中也并不包含日期，因此不会尝试选择使用排课（在太多的排课中，无法给出一个有实际意义的排课，故选择保留为一个课程实例）
 
-  `Sitemap` 对象没有提供其他的属性和方法。
+  `Sitemap` 类没有提供其他的属性和方法。
 
 
 
@@ -682,7 +696,7 @@ https://www.apple.com/today/sitemap.xml
 >>> text, image, keyboard = teleinfo(course = course, schedules = schedules)
 
 >>> text
-'\\#TodayatApple 新课程\n\n*光影实验室：执导拍摄人像*\n\n🗺️ ifc mall、Causeway Bay、Canton Road、apm Hong Kong\n🕘 12 月 1 日 14:30 – 15:30 起，共 13 次排课\n\n*课程简介*\n学习创作风格鲜明的黑白人像照的技术，尝试各种拍照姿势，并进一步学习如何在 iPhone 上甄选你的照片。你将跟着 Apple Creative 培训师的一系列指引，从不同的角度，聚焦不同的姿势，捕捉你的拍摄对象的个性。然后，探索一张精彩照片所需具备的要素，并将你的最佳作品和他人分享。带上你的 iPhone，或由我们提供。'
+'\\#TodayatApple 新课程\n\n*光影实验室：执导拍摄人像*\n\n🗺️ ifc mall、Causeway Bay、Canton Road、apm Hong Kong\n🕘 12 月 1 日 14:30 – 15:30 起，共 13 次排课\n\n*课程简介*\n学习创作风格鲜明的黑白人像照的技术，尝试各种拍照姿势，并进一步学习如何在 iPhone 上甄选你的照片。你将跟着 Apple Creative 培训师的一系列指引，从不同的角度，聚焦不同的姿势，捕捉你的拍摄类的个性。然后，探索一张精彩照片所需具备的要素，并将你的最佳作品和他人分享。带上你的 iPhone，或由我们提供。'
 
 >>> image
 'https://digitalassets-taa.cdn-apple.com/prod/image/photo-lab-directing-portrait-ww/2020-03/09bc55d1-0a62-4eed-8cd5-3f4511e857ab__16x9.jpg?output-format=jpg&output-quality=80&resize=1280:*'
