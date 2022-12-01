@@ -34,7 +34,7 @@ storeInfo 模块是 Apple Store 零售店对象的具体实现，其目的是转
 * **timezone**: ISO 时区字符串
 * **website**: 零售店在 Apple 官网的 URL，如果为 "-" 表示直接使用这家门店的名称去掉空格并全部小写推导，否则按照给定的字符串
 
-
+导入 `storeInfo` 时，将按照宏定义 `DEFAULTPATH` 定义的路径获得全部零售店的字典，并**立刻实例化所有零售店**保存到内存中。如果后续更改了保存的字典文件，可以通过调用 `reloadJSON()` 重新实例化所有零售店。`DEFAULTPATH` 的默认值为 `storeInfo.json`，已经在本库中给出。
 
 # 搜索零售店
 
