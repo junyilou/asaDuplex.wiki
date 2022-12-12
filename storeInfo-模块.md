@@ -2,6 +2,8 @@
 
 storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换一个给定的零售店信息 JSON 文件 `DEFAULTFILE` 为可以在各 Python 代码中使用的 Apple Store 零售店类 `Store`，它被使用在本库几乎所有的代码中。
 
+> 为了和 `today.py` 中的 `modules.today.Store` 类区分，在 `today.py` 中，此类被称为 `Raw_Store`。
+
 在数据文件中，一个零售店的基本字典如下：
 
 ```json
@@ -195,10 +197,10 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   * `slug: str`: 实际使用的零售店 URL 名称
   * `url: str`: 零售店官网完整 URL
   * `keys: list[str]`: 可以匹配到这家门店的全部关键词内容
-  * `sortkey: str`: 用于多个零售店之间排序时的参考关键字
+  * `sortkey: tuple[str]`: 用于多个零售店之间排序时的参考关键字
   * `raw: dict`: 原始数据信息，等同于传递的 dct 字典
 
-* ***func*** `telename(self, bold = False, flag = False, sid = True)`
+* ***func*** `telename(self, bold = False, flag = False, sid = True) -> str`
 
   产生门店的字符串表达形式，用于各种输出。
 
@@ -214,7 +216,7 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   '🇨🇳 *Apple 解放碑* (R480)'
   ```
 
-* ***func*** `nsoString(self, userLang = True)`
+* ***func*** `nsoString(self, userLang = True) -> str`
 
   产生门店的关键日期字符串表达形式，支持中文和英语。
 
@@ -224,7 +226,7 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   '首次开幕于 2001 年 8 月 3 日\n结束营业于 2019 年 4 月 12 日'
   ```
 
-* ***coroutine*** `detail(self, session = None, mode = "dict")`
+* ***coroutine*** `detail(self, session = None, mode = "dict") -> dict`
 
   从 Apple 官网获取零售店详细信息的协程。
 
@@ -253,17 +255,15 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
      'date': '2022-11-29'}]}
   ```
 
-* ***coroutine*** `header(self, session = None)`
+* ***coroutine*** `header(self, session = None) -> str`
 
   从 Apple 官网获取零售店图片的最后修改时间。
 
 * ***func*** `__ge__(self, other)`
 
-  比较方法，将断言 `other` 同样为 `Store` 实例，然后按照 `.sortkey` 比较大小。
+  此类使用 `functools.total_ordering` 实现全比较。
 
-  使用了 `functools.total_ordering` 装饰器，已经自动实现了其他比较方法
-
-
+  将断言 `other` 同样为 `Store` 实例，然后按照 `.sortkey` 比较大小。
 
 
 # 美化输出
