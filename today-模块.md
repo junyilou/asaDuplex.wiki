@@ -29,7 +29,7 @@
 
 代码中已经设计了一个自动识别  Today at Apple URL 并返回对应的课程、排课或系列类的方法 `parseURL`。
 
-* ***func*** `parseURL(url, coro = False)`
+* ***func*** `parseURL(url: str, coro: bool = False) -> dict | Course | Schedule | Collection`
 
   给出 URL，将尝试解析 URL 是否为一个 Today at Apple 课程、排课或系列。
 
@@ -117,7 +117,7 @@
 
 * `url: str`: 零售店官网完整 URL
 
-* `coord: tuple[float]`: 零售店经纬度坐标
+* `coord: list[float]`: 零售店经纬度坐标
 
 * `today: str`: 零售店 Today at Apple 页面 URL
 
@@ -127,7 +127,13 @@
 
 ### 方法
 
-* ***coroutine*** `getCourses(self, ensure = True)`
+* ***func*** `__ge__(self, other)`
+
+  此类使用 `functools.total_ordering` 实现全比较。
+
+  将比较两个实例的 `raw_store` 属性中的 `sortkey` 属性，参见 `storeInfo.Store` 类的 Wiki 
+
+* ***coroutine*** `getCourses(self, ensure: bool = True) -> list[Course]`
 
   获得这家零售店的全部课程。
 
@@ -145,7 +151,7 @@
    <Course 6443626861192643469 "Photo Skills: Photography on iPhone", "photo-skills-photography-iphone">]
   ```
 
-* ***coroutine*** `getSchedules(self, ensure = True)`
+* ***coroutine*** `getSchedules(self, ensure: bool = True) -> list[Schedule]`
 
   获得这家零售店的全部排课。
 
@@ -174,7 +180,7 @@
    <Schedule 6999382997078479872 of 6443626861192643469, 12/9 16:00-17:00 @ R755>]
   ```
 
-* ***coroutine*** `getCoord(self)`
+* ***coroutine*** `getCoord(self) -> list[float]`
 
   获得这家零售店的坐标值。如果 `Store` 实例是通过给出 `sid` 或者 `store` 实例化的，默认 `coord` 属性为 `None`，通过此方法可从 Apple 官网请求数据。如果 `Store` 实例是通过给出 `raw` 实例化的，则通常已经有坐标值信息。
 
@@ -188,7 +194,7 @@
 
 ## Talent 类
 
-表示一个 Today at Apple 课程的嘉宾，其只具备一些属性，没有操作方法。
+表示一个 Today at Apple 课程的嘉宾，其只具备一些属性，没有操作方法。Today at Apple 的课程嘉宾和 Today at Apple 系列活动的合作伙伴会被保存为 Talent 实例。
 
 ### 属性
 
@@ -292,19 +298,13 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
 ### 方法
 
-* ***func*** `__eq__(self, other)`
+* ***func*** `__ge__(self, other)`
 
-  相等比较方法。
-
-  当且仅当两个实例的 `courseId` 和 `rootPath` 均相同时才返回相等，即，同一个课程在不同国家或地区的实例并不相等
-
-* ***func*** `__gt__(self, other)`
-
-  大于比较方法，此外有 `__lt__(self, other)` 小于比较方法实现一致。
+  此类使用 `functools.total_ordering` 实现全比较。
 
   当两个实例的 `courseId` 相同时，比较 `rootPath` 的大小，否则比较 `courseId` 的大小
 
-* ***func*** `elements(self, accept = None)`
+* ***func*** `elements(self, accept: list[str] = None) -> list[str]`
 
   获得课程中的媒体信息，其中 `accept` 参数为接受的文件扩展名列表。
 
@@ -321,7 +321,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
   按照 `accept` 要求，只获得了找到 `jpg` 扩展名的链接
 
-* ***coroutine*** `getSchedules(self, store, ensure = True, semaphore = None)`
+* ***coroutine*** `getSchedules(self, store: Store, ensure: bool = True, semaphore: asyncio.Semaphore = None) -> list[Schedule]`
 
   获得这门课程的排课，需要给出要查询的零售店的 `Store` 实例 `store`。
 
@@ -344,7 +344,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
   由于同时还指定了 `ensure = False`，除了获得请求的 `Store(sid = 633)` 的排课，还获得了新加坡另外两家门店相同课程的排课；默认情况下并不包括附近零售店的排课
 
-* ***coroutine*** `getRootSchedules(self, rootPath = None)`
+* ***coroutine*** `getRootSchedules(self, rootPath: str = None) -> list[list[Schedule]]`
 
   获得这门课程在某个国家或地区的全部排课。
 
@@ -430,21 +430,15 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
 ### 方法
 
-* ***func*** `__eq__(self, other)`
+* ***func*** `__ge__(self, other)`
 
-  相等比较方法。
-
-  当且仅当两个实例的 `scheduleID` 相同时才返回相等
-
-* ***func*** `__gt__(self, other)`
-
-  大于比较方法，此外有 `__lt__(self, other)` 小于比较方法实现一致。
+  此类使用 `functools.total_ordering` 实现全比较。
 
   当两个实例的 `rawStart` 相同时，比较 `scheduleId` 的大小，否则比较 `rawStart` 的大小
 
   即，在美国 1 月 1 日下午 1 时进行的活动和中国 1 月 1 日下午 1 时进行的活动（即使他们的时区并不相同，发生的时刻并不相同），会按照 `scheduleId` 的大小进行比较
 
-* ***func*** `datetimeStart(self, form = "%-m 月 %-d 日 %-H:%M")`
+* ***func*** `datetimeStart(self, form: str = "%-m 月 %-d 日 %-H:%M") -> str`
 
   格式化课程开始时间为指定的格式。
 
@@ -455,7 +449,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
   'Thu December 1, 2022 8:00 PM KST'
   ```
 
-* ***func*** `datetimeEnd(self, form = "%-H:%M")`
+* ***func*** `datetimeEnd(self, form: str = "%-H:%M") -> str`
 
   格式化课程结束时间为指定的格式。由于一般不希望重复写出日期，默认格式不再包含日期。
 
@@ -511,14 +505,13 @@ https://www.apple.com/jp/today/collection/kids-code-with-apple
      'https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-sg-20220119_768x432.mp4']}}
   ```
 
-* `collaborations: list[dict]`: 系列合作伙伴；如果系列没有合作伙伴，则该项为 `[]`
+* `collaborations: list[Talent]`: 系列合作伙伴；如果系列没有合作伙伴，则该项为 `[]`
 
   ```python
   >>> collection.collaborations
-  [{'description': 'The Singapore Tourism Board (STB) works in partnership to differentiate Singapore and bring the Passion Made Possible brand to life, by inspiring people to share and deepen their passions.',
-    'logo': 'https://digitalassets-taa.cdn-apple.com/en/sg/explore-iconic-singapore-talent-6841178128145646285-wwexplore-iconic-singapore-talent-6841178128145646285-wwavatar.png',
-    'name': 'Singapore Tourism Board',
-    'url': 'https://www.visitsingapore.com/'}]
+  [<Talent "Singapore Tourism Board">]
+  >>> collection.collaborations[0].description
+  'The Singapore Tourism Board (STB) works in partnership to differentiate Singapore and bring the Passion Made Possible brand to life, by inspiring people to share and deepen their passions.'
   ```
 
 ### 方法
@@ -529,7 +522,7 @@ https://www.apple.com/jp/today/collection/kids-code-with-apple
 
   当且仅当两个实例的 `slug` 和 `rootPath` 均相同时才返回相等
 
-* ***func*** `elements(self, accept = None)`
+* ***func*** `elements(self, accept: list[str] = None) -> list[str]`
 
   获得系列中的媒体信息，其中 `accept` 参数为接受的文件扩展名列表。
 
@@ -550,17 +543,21 @@ https://www.apple.com/jp/today/collection/kids-code-with-apple
    'https://digitalassets-taa.cdn-apple.com/en/sg/explore-iconic-singapore-talent-6841178128145646285-wwexplore-iconic-singapore-talent-6841178128145646285-wwavatar.png']
   ```
 
-* ***coroutine*** `getSchedules(self, store, ensure = True, semaphore = None)`
+* ***coroutine*** `getSchedules(self, store: Store, ensure: bool = True, semaphore: asyncio.Semaphore = None) -> list[Schedule]`
 
-  获得这门课程的排课，需要给出要查询的零售店的 `Store` 实例 `store`。
+  获得这个系列的排课，需要给出要查询的零售店的 `Store` 实例 `store`。
 
-* ***coroutine*** `getRootSchedules(self, rootPath = None)`
+* ***coroutine*** `getRootSchedules(self, rootPath: str = None) -> list[list[Schedule]]`
 
-  获得这门课程在某个国家或地区的全部排课。
+  获得这个系列在某个国家或地区的全部排课。
 
   如果 `rootPath` 为 `None`，则默认获得该实例课程所在国家或地区的全部排课，否则按照给出的 `rootPath` 请求
 
-请留意，即使这样的需求似乎非常合理：Apple 官方并没有提供查询一个系列所包含的课程的方法，故 `Collection` 类也没有类似于 ***coroutine*** `getCourses()` 的方法。
+* ***coroutine*** `getCourses(self, rootPath: str = None) -> list[Course]`
+
+  获取请个系列所包含的课程。请留意，即使这样的需求似乎非常合理：Apple 官方并没有提供查询一个系列所包含的课程的方法，故此函数实际上是通过调用 `getRootSchedules()` 然后提取 `Course` 实例得出。
+
+  如果 `rootPath` 为 `None`，则默认获得该实例课程所在国家或地区的全部排课，否则按照给出的 `rootPath` 请求
 
 # 其他工具
 
@@ -632,7 +629,7 @@ https://www.apple.com/today/sitemap.xml
 
   相等比较方法。两个实例所代表的国家或地区相同时相等。
 
-* ***coroutine*** `getObjects(self)`
+* ***coroutine*** `getObjects(self) -> list[Course | Schedule]`
 
   获得 Sitemap 中符合工作模式的全部类。
 
@@ -683,7 +680,7 @@ https://www.apple.com/today/sitemap.xml
 
 * `text: str`: 输出文本，已经经过 MarkDown escape 处理
 * `image: str`: 输出使用的图片 URL
-* `keyboard: list[list[str]]`: 输出一行超链接按钮
+* `keyboard: list[list[list[str]]]`: 输出一行超链接按钮
 
 ### 结果示例
 
