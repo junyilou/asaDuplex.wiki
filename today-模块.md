@@ -414,7 +414,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
 * `timezone: str`: 课程开始结束时间的 ISO 时区
 
-* `tzinfo: zoneinfo.Zoneinfo`: 课程时区的 Zoneinfo 实例，这要求使用 Python 3.9 及以上
+* `tzinfo: zoneinfo.ZoneInfo`: 课程时区的 ZoneInfo 实例，这要求使用 Python 3.9 及以上
 
 * `timeStart: datetime.datetime`: 带有时区信息的课程开始时间的 datetime 实例，如果 `tzinfo` 属性不正确，为 `None`
 
