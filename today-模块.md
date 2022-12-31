@@ -127,11 +127,11 @@
 
 ### 方法
 
-* ***func*** `__ge__(self, other)`
+* ***func*** `__lt__(self, other)`
 
-  此类使用 `functools.total_ordering` 实现全比较。
+  将比较两个实例的 `raw_store` 属性中的 `sortkey` 属性，参见 `storeInfo.Store` 类的 Wiki
 
-  将比较两个实例的 `raw_store` 属性中的 `sortkey` 属性，参见 `storeInfo.Store` 类的 Wiki 
+  类似的函数还有 `__gt__` 和 `__eq__`
 
 * ***coroutine*** `getCourses(self, ensure: bool = True) -> list[Course]`
 
@@ -298,11 +298,11 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
 ### 方法
 
-* ***func*** `__ge__(self, other)`
-
-  此类使用 `functools.total_ordering` 实现全比较。
+* ***func*** `__lt__(self, other)`
 
   当两个实例的 `courseId` 相同时，比较 `rootPath` 的大小，否则比较 `courseId` 的大小
+
+  类似的函数还有 `__gt__` 和 `__eq__`
 
 * ***func*** `elements(self, accept: list[str] = None) -> list[str]`
 
@@ -430,13 +430,13 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
 ### 方法
 
-* ***func*** `__ge__(self, other)`
-
-  此类使用 `functools.total_ordering` 实现全比较。
+* ***func*** `__lt__(self, other)`
 
   当两个实例的 `rawStart` 相同时，比较 `scheduleId` 的大小，否则比较 `rawStart` 的大小
 
   即，在美国 1 月 1 日下午 1 时进行的活动和中国 1 月 1 日下午 1 时进行的活动（即使他们的时区并不相同，发生的时刻并不相同），会按照 `scheduleId` 的大小进行比较
+
+  类似的函数还有 `__gt__` 和 `__eq__`
 
 * ***func*** `datetimeStart(self, form: str = "%-m 月 %-d 日 %-H:%M") -> str`
 
