@@ -2,6 +2,16 @@
 
 本文介绍的是 `modules/today.py` 模块，提供了几种 Today at Apple 类。
 
+此模块使用了以下特征，对 Python 版本有不向下兼容的较高要求，敬请留意：
+
+* Python 3.11: `asyncio.TaskGroup()` 任务组
+
+* Python 3.10: `match` 结构匹配工具，联合类型写法 `|`
+
+* Python 3.9: `ZoneInfo` IANA 时区支持，适用于字典的合并运算符 `|`，移除前缀和后缀的字符串方法
+
+* Python 3.8: 赋值(海象)表达式 `:=` 
+
 # 快速上手
 
 ### 识别 URL 以实例化类
@@ -108,7 +118,7 @@
 
 * ***func*** `__lt__(self, other)`
 
-  将比较两个实例的 `raw_store` 属性中的 `sortkey` 属性，参见 `storeInfo.Store` 类的 Wiki
+  将比较两个实例的 `raw_store` 属性中的 `sortkey` 属性，参见 `storeInfo.Store` 类的 Wiki。
 
   类似的函数还有 `__gt__` 和 `__eq__`
 
