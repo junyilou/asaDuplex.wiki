@@ -4,6 +4,14 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
 
 > 为了和 `today.py` 中的 `modules.today.Store` 类区分，在 `today.py` 中，此类被称为 `Raw_Store`。
 
+此模块使用了以下特征，对 Python 版本有不向下兼容的较高要求，敬请留意：
+
+* Python 3.10: `match` 结构匹配工具，联合类型写法 `|`
+
+* Python 3.9: 适用于字典的合并运算符 `|`，移除前缀和后缀的字符串方法
+
+# 数据文件
+
 在数据文件中，一个零售店的基本字典如下：
 
 ```json
