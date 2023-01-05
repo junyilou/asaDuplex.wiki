@@ -2,30 +2,9 @@
 
 本文介绍的是 `modules/today.py` 模块，提供了几种 Today at Apple 类。
 
-# 模块操作
+# 快速上手
 
-## 使用异步类
-
-`today.py` 定义的课程 `Course` 类、排课 `Schedule` 类、系列 `Collection` 类均为 `asyncObject` 的子类。他们的初始化函数被设计为一个**异步**函数，这是为了允许通过传递必要参数手动实例化类，例如：
-
-```python
->>> await Course(slug = "art-skills-getting-started-procreate", rootPath = "/cn")
-<Course 6443617454119551373 "艺术技巧：Procreate 使用入门", "art-skills-getting-started-procreate">
-```
-
-```python
->>> await Schedule(scheduleId = "7000703921149083904", slug = "exclusive-hidehito-aoki-120822", rootPath = "/jp")
-<Schedule 7000703921149083904 of 7000703921149083904, 12/8 18:30-19:30 @ Online>
-```
-
-```python
->>> await Collection(slug = "kids-code-with-apple", rootPath = "/sg")
-<Collection "Kids Code with Apple", "kids-code-with-apple", "/sg">
-```
-
-为了实现这一特征，定义了 `asyncObject` 类，其目的是在实例化类时，等待协程 `__new__(cls)`，在 `__new__` 中等待 `__init__`，从而实现异步实例化。
-
-## 识别 URL 以实例化类
+### 识别 URL 以实例化类
 
 代码中已经设计了一个自动识别  Today at Apple URL 并返回对应的课程、排课或系列类的方法 `parseURL`。
 
@@ -308,7 +287,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
   获得课程中的媒体信息，其中 `accept` 参数为接受的文件扩展名列表。
 
-  如果 `accept` 为 `None`，使用默认接受扩展名列表，为宏定义 `ACCEPT`
+  如果 `accept` 为 `None`，使用默认接受扩展名列表，为宏定义 `_ACCEPT`
 
   ```python
   >>> course.elements(accept = ["jpg"])
@@ -526,7 +505,7 @@ https://www.apple.com/jp/today/collection/kids-code-with-apple
 
   获得系列中的媒体信息，其中 `accept` 参数为接受的文件扩展名列表。
 
-  如果 `accept` 为 `None`，使用默认接受扩展名列表，为宏定义 `ACCEPT`
+  如果 `accept` 为 `None`，使用默认接受扩展名列表，为宏定义 `_ACCEPT`
 
   ```python
   >>> collection.elements()
@@ -723,3 +702,72 @@ https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-wwredi
   ['Poster',
    'https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-wwrediscover-iconic-singapore-wwrediscover-iconic-singapore-en-sg_16x9.jpg']]]
 ```
+
+# 底层常量和工具函数
+
+大多数以单下划线开头。
+
+## 常量
+
+* `API: dict`: 全部 API 终端地址格式字符串
+
+* `API_ROOT: str`: API 公有地址头
+
+* `_RETRYNUM = 5`: 请求重试次数
+
+* `_SEMAPHORE_LIMIT = 25`: 最大并发数量
+
+* `_TIMEOUT = 5`: 请求超时时间
+
+* `_ACCEPT = ["jpg", "png", "mp4", "mov", "pages", "key", "pdf"]`: 默认的可接受文件扩展名
+
+* `_ASSURED_JSON = Retail/savedEvent.json`: 默认的保存常规活动列表的文件路径
+
+* `_VALIDDATES = r"(-([0-9]{6,8}))"`: 可接受的日期字符串匹配规则
+
+## 工具函数
+
+* ***func*** `clean(loop = None)`
+
+  在程序结束时关闭线程的函数。
+
+  `today.py` 定义的课程 `Course` 类、排课 `Schedule` 类、系列 `Collection` 类均为一个异步类，即，它们的初始化函数被设计为一个**异步**函数，这是为了允许通过传递必要参数手动实例化类，例如：
+
+  ```python
+  >>> await Course(slug = "art-skills-getting-started-procreate", rootPath = "/cn")
+  <Course 6443617454119551373 "艺术技巧：Procreate 使用入门", "art-skills-getting-started-procreate">
+  ```
+
+  ```python
+  >>> await Schedule(scheduleId = "7000703921149083904", slug = "exclusive-hidehito-aoki-120822", rootPath = "/jp")
+  <Schedule 7000703921149083904 of 7000703921149083904, 12/8 18:30-19:30 @ Online>
+  ```
+
+  ```python
+  >>> await Collection(slug = "kids-code-with-apple", rootPath = "/sg")
+  <Collection "Kids Code with Apple", "kids-code-with-apple", "/sg">
+  ```
+
+  为了实现这一特征，定义了 `asyncObject` 类，其目的是在实例化类时，等待协程 `__new__(cls)`，在 `__new__` 中等待 `__init__`，从而实现异步实例化。
+
+  请注意，此模块中的网络请求使用了一个以 `asyncio` 的事件循环来识别的 `aiohttp.ClientSession()` 线程实现，进行网络请求时无需（也不能）再给出其他网络请求线程。此线程使用 `atexit.register()` 在程序结束时自动关闭，关闭函数 `clean()` 需要保留一个运行中的 `asyncio` 事件循环执行关闭函数，故使用 `asyncio.run()` 运行包含本模块的代码可能导致 `RuntimeError`，建议手动建立 `asyncio` 事件循环，然后 `run_until_complete`，例如:
+
+  ```python
+  loop = asyncio.new_event_loop()
+  asyncio.set_event_loop(loop)
+  loop.run_until_complete(coro())
+  ```
+
+* ***func*** `_resolution(vids: list[str], direction: str = None) -> str`
+
+  给出一个包含多个视频分辨率的 URL 字符串列表，返回其中分辨率最高的一个。
+
+  可以指定只返回其中一种方向的视频，传入 `direction = "p"` 为纵向，`direction = l` 为横向
+
+* ***func*** `_separate(text: str) -> str`
+
+  清理部分 0 宽 Unicode 字符，以统一用户输入和远程数据。
+
+* ***func*** `_validDates(ex: str, runtime: datetime) -> list[datetime]`
+
+  给出一个日期字符串文本和参考时间，返回对应该文本合理的日期数组。
