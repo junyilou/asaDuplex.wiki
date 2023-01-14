@@ -35,7 +35,23 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
 }
 ```
 
-其中，必要参数为 `name`, `flag`, `state` 和 `city`，分别代表零售店名称、国家或地区旗帜 emoji、所在州（对应中国内地的省、日本的都道府县等）和所在城市的名字，另外的可选参数包括：
+其中，必要参数为 `name`, `flag`, `state` 和 `city`，分别代表零售店名称、国家或地区旗帜 emoji、所在州（对应中国内地的省、日本的都道府县等）和所在城市的名字。
+
+比如，可以通过如下代码创建一个 `Store` 样本实例：
+
+```python
+>>> dummy = Store(
+  sid = 888, 
+  dct = {"name": "Store", 
+    "flag": "🇺🇸", 
+    "state": "California", 
+    "city": "Cupertino"})
+
+>>> dummy
+<Store 🇺🇸 Apple Store (R888)>
+```
+
+另外的可选参数包括：
 
 * **alter**: 以空格间隔的文字，作为辅助这家门店被搜索到的关键字
 * **dates**: 开业日期，单个日期保存为字符串，多个日期保存为字符串数组
@@ -48,22 +64,18 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
 
 # 搜索零售店
 
-* ***func*** `getStore(sid: int | str) -> Store`
+* ***func*** `getStore(sid: int | str) -> Optional[Store]`
 
   最简单的获取零售店的方式，如果事先已经知道零售店编号，可以直接尝试取出
 
   ```python
-  >>> getStore(480)
+  >>> getStore(5)
   <Store 🇨🇳 Apple 解放碑 (R480)>
   
-  >>> getStore(5)
+  >>> getStore("R480")
   <Store 🇯🇵 Apple 名古屋栄 (R005)>
-  
-  >>> assert getStore(999) == None
-  # 不存在的零售店会返回 None，不会抛出异常
-  ```
 
-* ***func*** `StoreID(sid: int | str, fuzzy = False) -> list[Store]`
+* ***func*** `StoreID(sid: int | str, fuzzy: bool = False) -> list[Store]`
 
   仅按照零售店编号搜索，提供的编号可以是数字或字符串类型，可选模糊搜索。
 
@@ -86,7 +98,7 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
    <Store 🇺🇸 Apple River Park Square (R420)>]
   ```
 
-* ***func*** `StoreMatch(keyword: str, fuzzy = False) -> list[Store]`
+* ***func*** `StoreMatch(keyword: str, fuzzy: bool = False) -> list[Store]`
 
   按照零售店名称和其他关键词搜索，不考虑零售店编号，提供的关键字为字符串类型，可选模糊搜索。
 
@@ -140,7 +152,8 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   ['Park Meadows', 'Colorado', 'Lone Tree', '🇺🇸', 'parkmeadows', '美国', 'United States', 'US', 'America', 'U.S.', 'ParkMeadows', 'LoneTree', 'UnitedStates']
   ```
 
-* ***func*** `storeReturn(args: str | list, remove_closed = False, remove_future = False, fuzzy = False, split = False, sort = True) -> list[Store]`
+* ***func*** `storeReturn(args: str | list[str], *, remove_closed: bool = False, remove_future: bool = False, 
+  fuzzy: bool = False, split: bool = False, sort: bool = True) -> list[Store]`
 
   集合了 `StoreID` 和 `StoreMatch` 的通用搜索函数。
 
@@ -149,8 +162,7 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   * 如果 `sort` 为真，将对搜索最终结果进行排序，位于相同州的门店会被排在一起，相同州的门店会按照店号大小进行排列；
   * 如果 `remove_closed` 为真，将移除搜索结果中已经关闭的零售店；
   * 如果 `remove_future` 为真，将移除搜索结果中还未开业的零售店
-
-  如果 `remove_closed` 和 `remove_future` 有任意为真，将移除搜索结果中的内部门店
+  * 如果 `remove_closed` 和 `remove_future` 有任意为真，将移除搜索结果中的内部门店
 
   ```python
   >>> storeReturn("east, 66", fuzzy = True, split = True, sort = True, remove_future = False)
@@ -196,19 +208,22 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   * `dates: list[str]`: 零售店关键日期，包括开业日、搬迁日、关闭日等
   * `nso: str`: 零售店开业日期，即关键日期的第一项
   * `modified: str`: 零售店官网图片最后修改时间
-  * `isFuture: bool`: 是否为未来零售店
   * `isClosed: bool`: 是否为已关闭零售店
+  * `isFuture: bool`: 是否为未来零售店
   * `isIntern: bool`: 是否为内部零售店
+  * `isNormal: bool`: 是否为正常零售店
   * `state: str`: 零售店所在州
   * `city: str`: 零售店所在城市
   * `region: dict`: 零售店对应的国家或地区的详细信息
   * `slug: str`: 实际使用的零售店 URL 名称
   * `url: str`: 零售店官网完整 URL
   * `keys: list[str]`: 可以匹配到这家门店的全部关键词内容
-  * `sortkey: tuple[str]`: 用于多个零售店之间排序时的参考关键字
+  * `sortkey: tuple[str, str, str]`: 用于多个零售店之间排序时的参考关键字
   * `raw: dict`: 原始数据信息，等同于传递的 dct 字典
 
-* ***func*** `telename(self, bold = False, flag = False, sid = True) -> str`
+  对于在 dct 中没有给出的参数，则该实例**不拥有**对应的属性，可通过 `hasattr` 进行相关判断
+
+* ***func*** `telename(self, bold: bool = False, flag: bool = False, sid: bool = True) -> str`
 
   产生门店的字符串表达形式，用于各种输出。
 
@@ -224,7 +239,7 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   '🇨🇳 *Apple 解放碑* (R480)'
   ```
 
-* ***func*** `nsoString(self, userLang = True) -> str`
+* ***func*** `nsoString(self, userLang: bool = True) -> str`
 
   产生门店的关键日期字符串表达形式，支持中文和英语。
 
@@ -234,11 +249,11 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   '首次开幕于 2001 年 8 月 3 日\n结束营业于 2019 年 4 月 12 日'
   ```
 
-* ***coroutine*** `detail(self, session = None, mode = "dict") -> dict`
+* ***coroutine*** `detail(self, session: Optional[aiohttp.ClientSession] = None, mode: str = "dict") -> Optional[str | dict[str, Any]]`
 
   从 Apple 官网获取零售店详细信息的协程。
 
-  * 如果 `session` 为 `None`，创建新线程，否则尝试使用给出的 `aiohttp` 线程实例；
+  * 如果 `session` 为 `None`，创建新线程，否则尝试使用给出的 `aiohttp` 线程实例进行网络连接；
   * 如果 `mode` 为 "url"，只给出获取详细信息的 API 地址；
   * 如果 `mode` 为 "hours"，只给出零售店的 NSO 状态、正常营业时间和特别营业时间；
   * 如果 `mode` 为 "dict"，给出包括联系电话、地址、时区、坐标和营业时间信息；
@@ -263,20 +278,21 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
      'date': '2022-11-29'}]}
   ```
 
-* ***coroutine*** `header(self, session = None) -> str`
+* ***coroutine*** `header(self, session: Optional[aiohttp.ClientSession] = None) -> str`
 
   从 Apple 官网获取零售店图片的最后修改时间。
 
-* ***func*** `__ge__(self, other)`
+* ***func*** `__gt__(self, other)`
 
   此类使用 `functools.total_ordering` 实现全比较。
 
-  将断言 `other` 同样为 `Store` 实例，然后按照 `.sortkey` 比较大小。
+  若 `other` 不是 `Store` 实例则抛出无法比较异常，否则按照 `sortkey` 元组进行比较。
 
 
 # 美化输出
 
-* ***func*** `nameReplace(rstores: [Store], bold = False, number = True, final = "name", userLang = [None]) -> list[str]`
+* ***func*** `nameReplace(rstores: list[Store], bold: bool = False, number: bool = True, 
+  final: str = "name", userLang: Optional[list[bool | None]] = [None]) -> list[str]`
 
   对于给定的一个零售店 `Store` 实例数组，将相近的零售店尽可能收缩，得到一个简短的结果。
 
