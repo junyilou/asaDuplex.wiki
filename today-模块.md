@@ -18,7 +18,7 @@
 
 代码中已经设计了一个自动识别  Today at Apple URL 并返回对应的课程、排课或系列类的方法 `parseURL`。
 
-* ***func*** `parseURL(url: str, coro: bool = False) -> dict | Course | Schedule | Collection`
+* ***func*** | ***coroutine*** `parseURL(url: str, coro: bool = False)`
 
   给出 URL，将尝试解析 URL 是否为一个 Today at Apple 课程、排课或系列。
 
@@ -34,7 +34,9 @@
    'url': 'https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/7000703921149083904/?sn=R718'}
   ```
 
-  如果 `coro` 为真，则会返回一个实例化后的类：
+  如果 `coro` 为真，则会返回一个 `Awaitable`，用于实例化类。
+  
+  `parseURL` 作为一个携程函数，应该被等待，然后返回 `Collection`、`Course` 或者 `Schedule` 实例：
 
   ```python
   >>> await parseURL("https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/7000703921149083904/?sn=R718", coro = True)
@@ -66,9 +68,9 @@
 
 每个 Apple Store 零售店为一个 `Store` 实例，要初始化一个 `Store` 实例，你应当给出以下任一：
 
-* 指定 `raw` 参数，这是来自 Today at Apple 官网 API 的字典
-* 指定 `sid` 参数，这将尝试调用在 `storeInfo.py` 中设计的 `StoreID(sid)[0]`，按给出的零售店编号搜索零售店，获得第一个符合提供的零售店的 `storeInfo.Store` 实例并从中获得相关内容，你可在 [Wiki](https://github.com/junyilou/asaduplex/wiki/storeInfo-模块#store-类) 中参考 `storeInfo` 里 `Store` 类的更多细节
-* 指定 `store` 参数，如果已经有 `storeInfo.Store` 实例，可以直接作为参数给出
+* 指定 `sid` 参数（建议）：这将尝试按给出的零售店编号搜索零售店，获得第一个符合提供的零售店的 `storeInfo.Store` 实例并从中获得相关内容，你可在 [Wiki](https://github.com/junyilou/asaduplex/wiki/storeInfo-模块#store-类) 中参考 `storeInfo` 里 `Store` 类的更多细节
+* 指定 `store` 参数（如果可以）：如果已经有 `storeInfo.Store` 实例，可以直接作为参数给出
+* 指定 `raw` 参数（不建议），即来自 Today at Apple 官网 API 的字典
 
 下面的属性和方法展示将以此实例为例。
 
@@ -89,7 +91,7 @@
   >>> assert store.sid == store.raw_store.rid
   ```
 
-* `raw_store: storeInfo.Store`: 此 `modules.today.Store` 对应的 `storeInfo.Store` 实例
+* `raw_store: Raw_Store`: 此 `modules.today.Store` 对应的 `storeInfo.Store` 实例，在本代码中又被称为 `Raw_Store` 实例
 
   ```python
   >>> s.raw_store
@@ -106,13 +108,13 @@
 
 * `url: str`: 零售店官网完整 URL
 
-* `coord: list[float]`: 零售店经纬度坐标
+* `coord: Optional[list[float]]`: 零售店经纬度坐标
 
 * `today: str`: 零售店 Today at Apple 页面 URL
 
 * `calendar: str`: 零售店 Today at Apple 日历页面 URL
 
-* `serial: dict`: 该 `Store` 实例的序列化信息
+* `serial: dict[str, str]`: 该 `Store` 实例的序列化信息
 
 ### 方法
 
@@ -191,7 +193,7 @@
 * `title: str`: 嘉宾的副标题，例如职业、身份等，此项目可能为 `None`
 * `description: str`: 嘉宾的详细介绍
 * `image: str`: 嘉宾的配图，此项目可能为 `None`
-* `links: dict`: 嘉宾的链接，这包括他的网站链接或社交媒体链接，字典键为链接类型
+* `links: dict[str, str]`: 嘉宾的链接，这包括他的网站链接或社交媒体链接，字典键为链接类型
 
 ## Course 类
 
@@ -234,11 +236,11 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
 * `slug: str`: 课程 URL 号，这是 Today at Apple 课程的唯一标识符之一，同一个课程内容在全球不同国家和不同地区以不同语言提供时，通常使用完全相同的 `slug`
 
-* `serial: dict`: 该 `Course` 实例的序列化信息
+* `serial: dict[str, str]`: 该 `Course` 实例的序列化信息
 
-* `collection: Collection | str`: 该课程对应的系列，尽可能为一个 `Collection` 实例，否则为一个系列的名称字符串；如果课程不属于任何系列，则该项为 `None`
+* `collection: str | Collection`: 该课程对应的系列，尽可能为一个 `Collection` 实例，否则为一个系列的名称字符串；如果课程不属于任何系列，则该项为 `None`
 
-* `description: dict`: 课程介绍信息，将包含 "long", "medium" 和 "short" 三种长度的版本
+* `description: dict[str, str]`: 课程介绍信息，将包含 "long", "medium" 和 "short" 三种长度的版本
 
   ```python
   >>> course.description
@@ -247,15 +249,25 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
    'short': '在 iPhone 上创作风格鲜明的黑白摄影作品，探寻有格调的拍照姿势，并进一步学习如何甄选你的照片。'}
   ```
 
-* `intro: dict`: 课程介绍视频，如果课程没有介绍视频，则该项为 `{}`
+* `intro: dict[str, str | list[str]]`: 课程介绍视频，如果课程没有介绍视频，则该项为 `{}`
 
   ```python
   >>> course.intro
   {'poster': 'https://digitalassets-taa.cdn-apple.com/prod/video/photo-lab-directing-portrait-trailer2/2020-04/photo-lab-directing-portrait-trailer2-tpl-cn-3102020_16x9.jpg',
-   'video': 'https://digitalassets-taa.cdn-apple.com/prod/video/photo-lab-directing-portrait-trailer2/2020-04/photo-lab-directing-portrait-trailer2-tpl-cn-3102020_848x480.mp4'}
+   'video': ['https://digitalassets-taa.cdn-apple.com/prod/video/photo-lab-directing-portrait-trailer2/2020-04/photo-lab-directing-portrait-trailer2-tpl-cn-3102020_1920x1080l.mp4',
+    'https://digitalassets-taa.cdn-apple.com/prod/video/photo-lab-directing-portrait-trailer2/2020-04/photo-lab-directing-portrait-trailer2-tpl-cn-3102020_1280x720h.mp4',
+    'https://digitalassets-taa.cdn-apple.com/prod/video/photo-lab-directing-portrait-trailer2/2020-04/photo-lab-directing-portrait-trailer2-tpl-cn-3102020_640x360l.mp4',
+    'https://digitalassets-taa.cdn-apple.com/prod/video/photo-lab-directing-portrait-trailer2/2020-04/photo-lab-directing-portrait-trailer2-tpl-cn-3102020_416x234h.mp4',
+    'https://digitalassets-taa.cdn-apple.com/prod/video/photo-lab-directing-portrait-trailer2/2020-04/photo-lab-directing-portrait-trailer2-tpl-cn-3102020_416x234m.mp4',
+    'https://digitalassets-taa.cdn-apple.com/prod/video/photo-lab-directing-portrait-trailer2/2020-04/photo-lab-directing-portrait-trailer2-tpl-cn-3102020_960x540.mp4',
+    'https://digitalassets-taa.cdn-apple.com/prod/video/photo-lab-directing-portrait-trailer2/2020-04/photo-lab-directing-portrait-trailer2-tpl-cn-3102020_1280x720l.mp4',
+    'https://digitalassets-taa.cdn-apple.com/prod/video/photo-lab-directing-portrait-trailer2/2020-04/photo-lab-directing-portrait-trailer2-tpl-cn-3102020_1920x1080h.mp4',
+    'https://digitalassets-taa.cdn-apple.com/prod/video/photo-lab-directing-portrait-trailer2/2020-04/photo-lab-directing-portrait-trailer2-tpl-cn-3102020_416x234l.mp4',
+    'https://digitalassets-taa.cdn-apple.com/prod/video/photo-lab-directing-portrait-trailer2/2020-04/photo-lab-directing-portrait-trailer2-tpl-cn-3102020_640x360h.mp4',
+    'https://digitalassets-taa.cdn-apple.com/prod/video/photo-lab-directing-portrait-trailer2/2020-04/photo-lab-directing-portrait-trailer2-tpl-cn-3102020_848x480.mp4']}
   ```
 
-* `images: dict`: 课程配图，将包含 "portrait" 和 "landscape" 两种比例的版本
+* `images: dict[str, str]`: 课程配图，将包含 "portrait" 和 "landscape" 两种比例的版本
 
   ```python
   >>> course.images
@@ -263,7 +275,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
    'landscape': 'https://digitalassets-taa.cdn-apple.com/prod/image/photo-lab-directing-portrait-ww/2020-03/09bc55d1-0a62-4eed-8cd5-3f4511e857ab__16x9.jpg'}
   ```
 
-* `videos: dict`: 课程配视频，将包含 "portrait" 和 "landscape" 两种比例的版本，分别包含视频的封面图片和全部分辨率的 URL；如果课程没有配视频，则该项为 `{}`
+* `videos: dict[str, dict[str, str | list[str]]]`: 课程配视频，将包含 "portrait" 和 "landscape" 两种比例的版本，分别包含视频的封面图片和全部分辨率的 URL；如果课程没有配视频，则该项为 `{}`
 
   ```python
   >>> course.videos
@@ -293,7 +305,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
   类似的函数还有 `__gt__` 和 `__eq__`
 
-* ***func*** `elements(self, accept: list[str] = None) -> list[str]`
+* ***func*** `elements(self, accept: Optional[list[str]] = None) -> list[str]`
 
   获得课程中的媒体信息，其中 `accept` 参数为接受的文件扩展名列表。
 
@@ -310,7 +322,8 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
   按照 `accept` 要求，只获得了找到 `jpg` 扩展名的链接
 
-* ***coroutine*** `getSchedules(self, store: Store, ensure: bool = True, semaphore: asyncio.Semaphore = None) -> list[Schedule]`
+* ***coroutine*** `getSchedules(self, store: Store, ensure: bool = True, 
+  semaphore: Optional[asyncio.Semaphore] = None) -> list[Schedule]`
 
   获得这门课程的排课，需要给出要查询的零售店的 `Store` 实例 `store`。
 
@@ -333,7 +346,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
   由于同时还指定了 `ensure = False`，除了获得请求的 `Store(sid = 633)` 的排课，还获得了新加坡另外两家门店相同课程的排课；默认情况下并不包括附近零售店的排课
 
-* ***coroutine*** `getRootSchedules(self, rootPath: str = None) -> list[list[Schedule]]`
+* ***coroutine*** `getRootSchedules(self, rootPath: Optional[str] = None) -> list[list[Schedule]]`
 
   获得这门课程在某个国家或地区的全部排课。
 
@@ -399,15 +412,15 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
 * `flag: str`: 由于从 `Course` 请求排课时，可能导致 `flag` 变更，将重复赋值
 
-* `serial: dict`: 该 `Schedule` 实例的序列化信息
+* `serial: dict[str, str]`: 该 `Schedule` 实例的序列化信息
 
 * `timezone: str`: 课程开始结束时间的 ISO 时区
 
-* `tzinfo: zoneinfo.ZoneInfo`: 课程时区的 ZoneInfo 实例，这要求使用 Python 3.9 及以上
+* `tzinfo: Optional[zoneinfo.ZoneInfo]`: 课程时区的 ZoneInfo 实例，这要求使用 Python 3.9 及以上
 
-* `timeStart: datetime.datetime`: 带有时区信息的课程开始时间的 datetime 实例，如果 `tzinfo` 属性不正确，为 `None`
+* `timeStart: Optional[datetime.datetime]`: 带有时区信息的课程开始时间的 datetime 实例，如果 `tzinfo` 属性不正确，为 `None`
 
-* `timeEnd: datetime.datetime`: 带有时区信息的课程结束时间的 datetime 实例，如果 `tzinfo` 属性不正确，为 `None`
+* `timeEnd: Optional[datetime.datetime]`: 带有时区信息的课程结束时间的 datetime 实例，如果 `tzinfo` 属性不正确，为 `None`
 
 * `rawStart: datetime.datetime`: 没有时区信息的课程开始时间的 datetime 实例
 
@@ -472,15 +485,15 @@ https://www.apple.com/jp/today/collection/kids-code-with-apple
 
 * `url: str`: 系列 URL
 
-* `serial: dict`: 该 `Collection` 实例的序列化信息
+* `serial: dict[str, str]`: 该 `Collection` 实例的序列化信息
 
 * `name: str`: 系列名称
 
-* `description: dict`: 课程介绍信息，将包含 "long", "medium" 和 "short" 三种长度的版本
+* `description: dict[str, str]`: 课程介绍信息，将包含 "long", "medium" 和 "short" 三种长度的版本
 
-* `images: dict`: 系列配图，将包含 "portrait" 和 "landscape" 两种比例的版本
+* `images: dict[str, str]`: 系列配图，将包含 "portrait" 和 "landscape" 两种比例的版本
 
-* `videos: dict`: 系列配视频，将包含 "portrait" 和 "landscape" 两种比例的版本，分别包含视频的封面图片和全部分辨率的 URL；如果系列没有配视频，则该项为 `{}`
+* `videos: dict[str, dict[str, str | list[str]]]`: 系列配视频，将包含 "portrait" 和 "landscape" 两种比例的版本，分别包含视频的封面图片和全部分辨率的 URL；如果系列没有配视频，则该项为 `{}`
 
   ```python
   >>> collection.videos
@@ -511,7 +524,7 @@ https://www.apple.com/jp/today/collection/kids-code-with-apple
 
   当且仅当两个实例的 `slug` 和 `rootPath` 均相同时才返回相等
 
-* ***func*** `elements(self, accept: list[str] = None) -> list[str]`
+* ***func*** `elements(self, accept: Optional[list[str]] = None) -> list[str]`
 
   获得系列中的媒体信息，其中 `accept` 参数为接受的文件扩展名列表。
 
@@ -532,19 +545,19 @@ https://www.apple.com/jp/today/collection/kids-code-with-apple
    'https://digitalassets-taa.cdn-apple.com/en/sg/explore-iconic-singapore-talent-6841178128145646285-wwexplore-iconic-singapore-talent-6841178128145646285-wwavatar.png']
   ```
 
-* ***coroutine*** `getSchedules(self, store: Store, ensure: bool = True, semaphore: asyncio.Semaphore = None) -> list[Schedule]`
+* ***coroutine*** `getSchedules(self, store: Store, ensure: bool = True, semaphore: Optional[asyncio.Semaphore] = None) -> list[Schedule]`
 
   获得这个系列的排课，需要给出要查询的零售店的 `Store` 实例 `store`。
 
-* ***coroutine*** `getRootSchedules(self, rootPath: str = None) -> list[list[Schedule]]`
+* ***coroutine*** `getRootSchedules(self, rootPath: Optional[str] = None) -> list[list[Schedule]]`
 
   获得这个系列在某个国家或地区的全部排课。
 
   如果 `rootPath` 为 `None`，则默认获得该实例课程所在国家或地区的全部排课，否则按照给出的 `rootPath` 请求
 
-* ***coroutine*** `getCourses(self, rootPath: str = None) -> list[Course]`
+* ***coroutine*** `def getCourses(self, rootPath: Optional[str] = None) -> list[Course]`
 
-  获取请个系列所包含的课程。请留意，即使这样的需求似乎非常合理：Apple 官方并没有提供查询一个系列所包含的课程的方法，故此函数实际上是通过调用 `getRootSchedules()` 然后提取 `Course` 实例得出。
+  获取请个系列所包含的课程。请留意，即使这样的需求似乎非常合理：Apple 官方并没有提供查询一个系列所包含的课程的方法，故此函数实际上是通过调用 `getRootSchedules()` 然后提取所有排课的 `Course` 实例得出。
 
   如果 `rootPath` 为 `None`，则默认获得该实例课程所在国家或地区的全部排课，否则按照给出的 `rootPath` 请求
 
@@ -655,15 +668,17 @@ https://www.apple.com/today/sitemap.xml
 
 ## teleinfo 函数
 
+***func*** `teleinfo(course, schedules, collection, mode, userLang, prior) -> tuple[str, str, list[list[list[str]]]]`
+
 此方法设计为将 `Course`，`Schedule` 和 `Collection` 输出为一个漂亮的 Telegram 消息。
 
 ### 参数
 
-* `course: Course = None`: 要输出的课程 `Course` 实例
+* `course: Optional[Course] = None`: 要输出的课程 `Course` 实例
 * `schedules: list[Schedule] = []`: 要输出的课程所包含的全部排课数组
-* `collection: Collection = None`: 要输出的系列 `Collection` 实例，请注意，`course` 和 `collection` 参数只应该给出一个
+* `collection: Optional[Collection] = None`: 要输出的系列 `Collection` 实例，请注意，`course` 和 `collection` 参数应该且只应该给出一个
 * `userLang: bool = True`: 为真时输出中文，否则输出使用英语
-* `prior: list[str] = None`: 给出一个由国家或地区旗帜 emoji 组成的数组，从而可以在多个 `Schedule` 实例中，优先按照给定的国家或地区顺序选择一个作为输出参考
+* `prior: Optional[list[str]] = None`: 给出一个由国家或地区旗帜 emoji 组成的数组，从而可以在多个 `Schedule` 实例中，优先按照给定的国家或地区顺序选择一个作为输出参考
 
 ### 返回值
 
@@ -768,7 +783,7 @@ https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-wwredi
   loop.run_until_complete(coro())
   ```
 
-* ***func*** `_resolution(vids: list[str], direction: str = None) -> str`
+* ***func*** `_resolution(vids: list[str], direction: Optional[str] = None) -> list[str]`
 
   给出一个包含多个视频分辨率的 URL 字符串列表，返回其中分辨率最高的一个。
 
@@ -776,7 +791,7 @@ https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-wwredi
 
 * ***func*** `_separate(text: str) -> str`
 
-  清理部分 0 宽 Unicode 字符，以统一用户输入和远程数据。
+  翻译 0 宽 Unicode 字符并统一空白字符，保证用户输入和远程数据正确相等，使用 `str.translate` 方法实现。
 
 * ***func*** `_validDates(ex: str, runtime: datetime) -> list[datetime]`
 
