@@ -36,7 +36,7 @@
 
   如果 `coro` 为真，则会返回一个 `Awaitable`，用于实例化类。
   
-  `parseURL` 作为一个携程函数，应该被等待，然后返回 `Collection`、`Course` 或者 `Schedule` 实例：
+  `parseURL` 作为一个协程函数，应该被等待，然后返回 `Collection`、`Course` 或者 `Schedule` 实例：
 
   ```python
   >>> await parseURL("https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/7000703921149083904/?sn=R718", coro = True)
