@@ -90,6 +90,7 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   
   >>> getStore("R480")
   <Store 🇯🇵 Apple 名古屋栄 (R005)>
+  ```
 
   `getStore` 对 `sid` 的处理方法与 `sidify` 完全相同。
 
