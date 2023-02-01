@@ -64,6 +64,19 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
 
 # 搜索零售店
 
+* ***func*** `sidify(sid: int | str, *, R: bool = False, fill: bool = True) -> str`
+
+  给定输入文本或数字，尝试将其变为一个符合 Apple Store 店号格式的文本
+
+  ```python
+  >>> sidify(1)
+  '001'
+
+  使用 `fill` 参数控制是否在数字前补 0，默认是。使用 `R` 参数控制是否在店号前添加 `R`，仅当 `fill` 同样为真时有效。`R` 和 `fill` 均强制为关键字参数。
+
+  >>> sidify("12", R = True, fill = True)
+  'R012'
+
 * ***func*** `getStore(sid: int | str) -> Optional[Store]`
 
   最简单的获取零售店的方式，如果事先已经知道零售店编号，可以直接尝试取出
@@ -74,6 +87,8 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   
   >>> getStore("R480")
   <Store 🇯🇵 Apple 名古屋栄 (R005)>
+
+  `getStore` 对 `sid` 的处理方法与 `sidify` 完全相同。
 
 * ***func*** `StoreID(sid: int | str, fuzzy: bool = False) -> list[Store]`
 
@@ -164,6 +179,8 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   * 如果 `remove_future` 为真，将移除搜索结果中还未开业的零售店
   * 如果 `remove_closed` 和 `remove_future` 有任意为真，将移除搜索结果中的内部门店
 
+  除 `args` 外，其他参数全部强制关键字参数。
+
   ```python
   >>> storeReturn("east, 66", fuzzy = True, split = True, sort = True, remove_future = False)
   [<Store 🇦🇺 Apple Brisbane (R466)>,    # 466 中的 66
@@ -231,7 +248,7 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   * 如果 `flag` 为真，将在零售店名称前包含所在国家或地区的旗帜 emoji；
   * 如果 `sid` 为真，将在零售店名称后包含带 R 的零售店编号
 
-  此方法也被用在魔术方法 `__repr__()` 中，调用 `telename(flag = True)`。
+  此方法被用在魔术方法 `__repr__()` 中，调用 `telename(flag = True)`，也被用在魔术方法 `__str__()` 中，调用 `self.telename(sid = False)`。
 
   ```python
   >>> store = getStore(480)
