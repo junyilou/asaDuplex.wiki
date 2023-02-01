@@ -71,11 +71,14 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   ```python
   >>> sidify(1)
   '001'
+  ```
 
   使用 `fill` 参数控制是否在数字前补 0，默认是。使用 `R` 参数控制是否在店号前添加 `R`，仅当 `fill` 同样为真时有效。`R` 和 `fill` 均强制为关键字参数。
 
+  ```python
   >>> sidify("12", R = True, fill = True)
   'R012'
+  ```
 
 * ***func*** `getStore(sid: int | str) -> Optional[Store]`
 
