@@ -346,21 +346,23 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
   由于同时还指定了 `ensure = False`，除了获得请求的 `Store(sid = 633)` 的排课，还获得了新加坡另外两家门店相同课程的排课；默认情况下并不包括附近零售店的排课
 
-* ***coroutine*** `getRootSchedules(self, rootPath: Optional[str] = None) -> list[list[Schedule]]`
+* ***coroutine*** `getRootSchedules(self, rootPath: Optional[str] = None) -> list[Schedule]`
 
   获得这门课程在某个国家或地区的全部排课。
 
   如果 `rootPath` 为 `None`，则默认获得该实例课程所在国家或地区的全部排课，否则按照给出的 `rootPath` 请求
 
+  > 请注意，此函数曾经返回的类型是 `list[list[Schedule]]`，目前已经调整
+
   ```python
   >>> await course.getRootSchedules(rootPath = "/sg")
-  [[<Schedule 6996311553293527705 of 6635235077318869345, 12/4 12:30-13:30 @ R633>,
-    <Schedule 6998835770111148032 of 6635235077318869345, 12/5 12:30-13:30 @ R633>],
-   [<Schedule 6996293822628339609 of 6635235077318869345, 12/3 10:30-11:30 @ R669>,
-    <Schedule 6998828034849876736 of 6635235077318869345, 12/6 16:00-17:00 @ R669>,
-    <Schedule 7001404832246779648 of 6635235077318869345, 12/13 17:30-18:30 @ R669>],
-   [<Schedule 6996366744684438353 of 6635235077318869345, 12/3 18:30-19:30 @ R736>,
-    <Schedule 6998830020215288832 of 6635235077318869345, 12/5 15:00-16:00 @ R736>]]
+  [<Schedule 6996293822628339609 of 6635235077318869345, 12/3 10:30-11:30 @ R669>,
+   <Schedule 6996366744684438353 of 6635235077318869345, 12/3 18:30-19:30 @ R736>,
+   <Schedule 6996311553293527705 of 6635235077318869345, 12/4 12:30-13:30 @ R633>,
+   <Schedule 6998835770111148032 of 6635235077318869345, 12/5 12:30-13:30 @ R633>,
+   <Schedule 6998830020215288832 of 6635235077318869345, 12/5 15:00-16:00 @ R736>,
+   <Schedule 6998828034849876736 of 6635235077318869345, 12/6 16:00-17:00 @ R669>,
+   <Schedule 7001404832246779648 of 6635235077318869345, 12/13 17:30-18:30 @ R669>]
   ```
 
   在上面的示例中，手动给出了 `rootPath = "/sg"`，则虽然 `course` 是一个中国内地的课程实例，但将查询该课程在新加坡的全部排课。返回一个包含三个 `Schedule` 数组的数组
@@ -399,6 +401,8 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 * `store: Store`: 对应的 `Store` 实例
 
   请留意，如果课程为线上课程，Apple 仍然会指配一家零售店给课程，因此，与零售店相关的参数将使用对应的零售店，而且与请求时给出的任何零售店都无关
+
+* `raw_store: Raw_Store`: 对应的 `Raw_Store` 实例
 
 * `course: Course`: 对应的 `Course` 实例
 
@@ -549,9 +553,11 @@ https://www.apple.com/jp/today/collection/kids-code-with-apple
 
   获得这个系列的排课，需要给出要查询的零售店的 `Store` 实例 `store`。
 
-* ***coroutine*** `getRootSchedules(self, rootPath: Optional[str] = None) -> list[list[Schedule]]`
+* ***coroutine*** `getRootSchedules(self, rootPath: Optional[str] = None) -> list[Schedule]`
 
   获得这个系列在某个国家或地区的全部排课。
+
+  > 请注意，此函数曾经返回的类型是 `list[list[Schedule]]`，目前已经调整
 
   如果 `rootPath` 为 `None`，则默认获得该实例课程所在国家或地区的全部排课，否则按照给出的 `rootPath` 请求
 
@@ -677,6 +683,7 @@ https://www.apple.com/today/sitemap.xml
 * `course: Optional[Course] = None`: 要输出的课程 `Course` 实例
 * `schedules: list[Schedule] = []`: 要输出的课程所包含的全部排课数组
 * `collection: Optional[Collection] = None`: 要输出的系列 `Collection` 实例，请注意，`course` 和 `collection` 参数应该且只应该给出一个
+* `mode: str = "new"`: 如果为 "new"，表示是「新」课程，新课程不会展示排课的可预约状态
 * `userLang: bool = True`: 为真时输出中文，否则输出使用英语
 * `prior: Optional[list[str]] = None`: 给出一个由国家或地区旗帜 emoji 组成的数组，从而可以在多个 `Schedule` 实例中，优先按照给定的国家或地区顺序选择一个作为输出参考
 
@@ -693,18 +700,17 @@ https://www.apple.com/today/sitemap.xml
 ```python
 >>> course = await parseURL("https://www.apple.com/hk/today/event/photo-lab-directing-portrait", coro = True)
 >>> schedules = await course.getRootSchedules()
->>> schedules = [i for j in schedules for i in j] # 解开一层数组嵌套
->>> text, image, keyboard = teleinfo(course = course, schedules = schedules)
+>>> text, image, keyboard = teleinfo(course = course, schedules = schedules, mode = "")
 
 >>> text
-'\\#TodayatApple 新课程\n\n*光影实验室：执导拍摄人像*\n\n🗺️ ifc mall、Causeway Bay、Canton Road、apm Hong Kong\n🕘 12 月 1 日 14:30 – 15:30 起，共 13 次排课\n\n*课程简介*\n学习创作风格鲜明的黑白人像照的技术，尝试各种拍照姿势，并进一步学习如何在 iPhone 上甄选你的照片。你将跟着 Apple Creative 培训师的一系列指引，从不同的角度，聚焦不同的姿势，捕捉你的拍摄类的个性。然后，探索一张精彩照片所需具备的要素，并将你的最佳作品和他人分享。带上你的 iPhone，或由我们提供。'
+'\\#TodayatApple 课程\n\n*攝影實驗室：指導拍攝人像照*\n\n🗺️ 🇭🇰 \\(6 家\\)\n🕘 2 月 5 日 13:00 – 14:00 起\n\n*课程简介*\n學習各種技巧，拍攝出眾的黑白相片，探索不同的拍照姿勢，並在 iPhone 上精心挑選你的相片。你會按照 Apple Creative 給予的一系列指示，嘗試不同角度和姿勢，來捕捉拍攝對象的個性。然後，你會了解精彩相片具備哪些元素，讓你可以挑選出最佳相片與人分享。歡迎你帶同 iPhone 前來參加，又或者使用我們提供的最新型號裝置。\n\n*可预约状态*\n✅ 13 场中的 11 场可预'
 
 >>> image
 'https://digitalassets-taa.cdn-apple.com/prod/image/photo-lab-directing-portrait-ww/2020-03/09bc55d1-0a62-4eed-8cd5-3f4511e857ab__16x9.jpg?output-format=jpg&output-quality=80&resize=1280:*'
 
 >>> keyboard
 [[['预约课程',
-   'https://www.apple.com/hk/today/event/photo-lab-directing-portrait/6991671831225026729/?sn=R673'],
+   'https://www.apple.com/hk/today/event/photo-lab-directing-portrait/7015511429742961920/?sn=R499'],
   ['下载图片',
    'https://digitalassets-taa.cdn-apple.com/prod/image/photo-lab-directing-portrait-ww/2020-03/09bc55d1-0a62-4eed-8cd5-3f4511e857ab__16x9.jpg']]]
 ```
@@ -750,7 +756,7 @@ https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-wwredi
 
 * `_VALIDDATES = r"(-([0-9]{6,8}))"`: 可接受的日期字符串匹配规则
 
-## 工具函数
+## 低层函数
 
 * ***func*** `clean(loop = None)`
 
