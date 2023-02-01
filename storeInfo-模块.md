@@ -252,12 +252,16 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   * 如果 `flag` 为真，将在零售店名称前包含所在国家或地区的旗帜 emoji；
   * 如果 `sid` 为真，将在零售店名称后包含带 R 的零售店编号
 
-  此方法被用在魔术方法 `__repr__()` 中，调用 `telename(flag = True)`，也被用在魔术方法 `__str__()` 中，调用 `self.telename(sid = False)`。
+  此方法被用在魔术方法 `__repr__()` 中，调用 `telename(flag = True)`；也被用在魔术方法 `__str__()` 中，调用 `self.telename(sid = False)`。
 
   ```python
   >>> store = getStore(480)
   >>> store.telename(bold = True, flag = True, sid = True)
   '🇨🇳 *Apple 解放碑* (R480)'
+  >>> store # repr
+  <Store 🇨🇳 Apple 解放碑 (R480)>
+  >>> print(store) # string
+  Apple 解放碑
   ```
 
 * ***func*** `nsoString(self, userLang: bool = True) -> str`
