@@ -4,9 +4,9 @@
 
 此模块使用了以下特征，对 Python 版本有不向下兼容的较高要求，敬请留意：
 
-* Python 3.11: `asyncio.TaskGroup()` 任务组
+* Python 3.11: `asyncio.TaskGroup()` 任务组，`typing.Self` 类型标注
 
-* Python 3.10: `match` 结构匹配工具，联合类型写法 `|`
+* Python 3.10: `match` 结构匹配工具，使用 `|` 表示联合类型标注
 
 * Python 3.9: `ZoneInfo` IANA 时区支持，适用于字典的合并运算符 `|`，移除前缀和后缀的字符串方法
 
@@ -45,18 +45,6 @@
 
   要快速从 URL 获得类，应该设置 `coro` 为 `True`，然后通过 `await` 等待
 
-### 快速获取实例
-
-为了尽可能的保留信息，如果你通过下方描述的「快速获取方法」实例化类，或者经由本代码内部实例化的类，均会被保存到一个全局字典  `savedToday` 中，从而稍后可以直接利用已经在之前实例化的类。
-
-例如，如果你已经实例化了排课 `7000703921149083904`，那么在稍后可以通过：
-
-```python
->>> await getSchedule(7000703921149083904)
-<Schedule 7000703921149083904 of 7000703921149083904, 12/8 18:30-19:30 @ Online>
-```
-
-来直接获得保存的类。本代码中设计了 `getStore()`、`getCourse()`、`getSchedule()` 和 `getCollection()`。
 
 # 类的实现
 
@@ -199,7 +187,7 @@
 
 ### 实例化
 
-每个课程为一个 `Course` 实例，**强烈推荐**使用本文已介绍的 `parseURL` 实例化 `Course` 类。要手动初始化一个 `Course` 实例，你必须给出 `slug` 和 `rootPath`，分别表示课程的 URL 号和所在区域代码。请参考下面的 Today at Apple 排课 URL：
+每个课程为一个 `Course` 实例。要手动实例化 `Course`，你必须给出 `slug` 和 `rootPath`，分别表示课程的 URL 号和所在区域代码。请参考下面的 Today at Apple 排课 URL：
 
 ```
 https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/7000703921149083904/?sn=R718
@@ -213,7 +201,13 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
   请注意，后续的 `7000703921149083904` 为排课编号，而不是课程编号（两者可能相同），排课编号可以不存在，不存在时，Apple 官网将给出「课程不可用」提示，但该提示可以忽略
 
-**极不推荐**通过手动给出 `raw`，`moreAbout` 和 `talents` 以手动实例化课程类，你应该始终优先通过给出 `slug` 和 `rootPath` 让代码实例化课程类。
+然后，使用下面的代码获得 `Course` 实例：
+
+```python
+>>> course = await getCourse(rootPath = "/jp", slug = "exclusive-hidehito-aoki-120822")
+```
+
+**强烈推荐**直接使用本文已介绍的 `parseURL` 实例化 `Course` 类。**不要直接调用 `Course` 来实例化类。**
 
 下面的属性和方法展示将以此实例为例。
 
@@ -371,7 +365,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
 ### 实例化
 
-每个排课为一个 `Schedule` 实例，**强烈推荐**使用本文已介绍的 `parseURL` 实例化 `Schedule` 类。要手动初始化一个 `Schedule` 实例，你必须给出 `slug`,  `rootPath` 和 `scheduleId`，分别表示课程的 URL 号、所在区域代码和课程数字编号。请参考下面的 Today at Apple 排课 URL：
+每个排课为一个 `Schedule` 实例。要手动实例化 `Schedule`，你必须给出 `slug`,  `rootPath` 和 `scheduleId`，分别表示课程的 URL 号、所在区域代码和课程数字编号。请参考下面的 Today at Apple 排课 URL：
 
 ```
 https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/7000703921149083904/?sn=R718
@@ -381,7 +375,13 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 * 在课程 URL 中，`exclusive-hidehito-aoki-120822` 为 `slug`
 * 在课程 URL 中，`7000703921149083904` 为 `scheduleId`
 
-**极不推荐**通过手动给出 `raw`，`store` 和 `course` 以手动实例化排课类，你应该始终优先通过给出 `slug`, `rootPath` 和 `scheduleId` 让代码实例化课程类。
+然后，使用下面的代码获得 `Schedule` 实例：
+
+```python
+>>> schedule = await getSchedule(rootPath = "/jp", slug = "exclusive-hidehito-aoki-120822", scheduleId = "7000703921149083904")
+```
+
+**强烈推荐**直接使用本文已介绍的 `parseURL` 实例化 `Schedule` 类。**不要直接调用 `Schedule` 来实例化类。**
 
 下面的属性和方法展示将以此实例为例。
 
@@ -463,7 +463,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
 ### 实例化
 
-每个系列为一个 `Collection` 实例，**强烈推荐**使用本文已介绍的 `parseURL` 实例化 `Collection` 类。要手动初始化一个 `Collection` 实例，你必须给出 `slug` 和  `rootPath`，分别表示排课的 URL 号和所在区域代码。请参考下面的 Today at Apple 系列 URL：
+每个系列为一个 `Collection` 实例。要手动实例化 `Collection`，你必须给出 `slug` 和  `rootPath`，分别表示排课的 URL 号和所在区域代码。请参考下面的 Today at Apple 系列 URL：
 
 ```
 https://www.apple.com/jp/today/collection/kids-code-with-apple
@@ -471,6 +471,14 @@ https://www.apple.com/jp/today/collection/kids-code-with-apple
 
 * 在 Apple 官网的区域识别码中，`'/jp'` 为日本的 `rootPath`
 * 在课程 URL 中，`kids-code-with-apple` 为 `slug`
+
+然后，使用下面的代码获得 `Collection` 实例：
+
+```python
+>>> collection = await getCollection(rootPath = "/jp", slug = "kids-code-with-apple")
+```
+
+**强烈推荐**直接使用本文已介绍的 `parseURL` 实例化 `Collection` 类。**不要直接调用 `Collection` 来实例化类。**
 
 下面的属性和方法展示将以此实例为例。
 
@@ -758,26 +766,7 @@ https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-wwredi
 
   在程序结束时关闭线程的函数。
 
-  `today.py` 定义的课程 `Course` 类、排课 `Schedule` 类、系列 `Collection` 类均为一个异步类，即，它们的初始化函数被设计为一个**异步**函数，这是为了允许通过传递必要参数手动实例化类，例如：
-
-  ```python
-  >>> await Course(slug = "art-skills-getting-started-procreate", rootPath = "/cn")
-  <Course 6443617454119551373 "艺术技巧：Procreate 使用入门", "art-skills-getting-started-procreate">
-  ```
-
-  ```python
-  >>> await Schedule(scheduleId = "7000703921149083904", slug = "exclusive-hidehito-aoki-120822", rootPath = "/jp")
-  <Schedule 7000703921149083904 of 7000703921149083904, 12/8 18:30-19:30 @ Online>
-  ```
-
-  ```python
-  >>> await Collection(slug = "kids-code-with-apple", rootPath = "/sg")
-  <Collection "Kids Code with Apple", "kids-code-with-apple", "/sg">
-  ```
-
-  为了实现这一特征，定义了 `asyncObject` 类，其目的是在实例化类时，等待协程 `__new__(cls)`，在 `__new__` 中等待 `__init__`，从而实现异步实例化。
-
-  请注意，此模块中的网络请求使用了一个以 `asyncio` 的事件循环来识别的 `aiohttp.ClientSession()` 线程实现，进行网络请求时无需（也不能）再给出其他网络请求线程。此线程使用 `atexit.register()` 在程序结束时自动关闭，关闭函数 `clean()` 需要保留一个运行中的 `asyncio` 事件循环执行关闭函数，故使用 `asyncio.run()` 运行包含本模块的代码可能导致 `RuntimeError`，建议手动建立 `asyncio` 事件循环，然后 `run_until_complete`，例如:
+  `today.py` 定义的课程 `Course` 类、排课 `Schedule` 类、系列 `Collection` 类经常需要使用到网络请求。此模块中的网络请求使用了一个以 `asyncio` 的事件循环来识别的 `aiohttp.ClientSession()` 线程实现，进行网络请求时无需（也不能）再给出其他网络请求线程。此线程使用 `atexit.register()` 在程序结束时自动关闭，关闭函数 `clean()` 需要保留一个运行中的 `asyncio` 事件循环执行关闭函数，故使用 `asyncio.run()` 运行包含本模块的代码可能导致 `RuntimeError`，建议手动建立 `asyncio` 事件循环，然后 `run_until_complete`，例如:
 
   ```python
   loop = asyncio.new_event_loop()
