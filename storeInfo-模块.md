@@ -86,10 +86,10 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
 
   ```python
   >>> getStore(5)
-  <Store 🇨🇳 Apple 解放碑 (R480)>
+  <Store 🇯🇵 Apple 名古屋栄 (R005)>
   
   >>> getStore("R480")
-  <Store 🇯🇵 Apple 名古屋栄 (R005)>
+  <Store 🇨🇳 Apple 解放碑 (R480)>
   ```
 
   `getStore` 对 `sid` 的处理方法与 `sidify` 完全相同。
@@ -121,7 +121,7 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
 
   按照零售店名称和其他关键词搜索，不考虑零售店编号，提供的关键字为字符串类型，可选模糊搜索。
 
-  将按照各零售店预先设置的关键词进行搜索，这些关键词包含店名、城市名、州名、国家或地区名（以及对应的旗帜 emoji、中英文名称和别名、英语简称）、是否为招聘门店、是否为已关闭门店等
+  将按照各零售店预先设置的关键词进行搜索，这些关键词包含店名、城市名、州名、国家或地区名（以及对应的旗帜 emoji、中英文名称和别名、英语简称）等
 
   * 如果 `fuzzy` 为真，将进行模糊搜索，凡任何一个关键词包含搜索的关键字均会被搜索到；
   * 如果 `fuzzy` 为否，输入的文字必须完全与预存关键字相等；
@@ -180,7 +180,7 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   * 如果 `fuzzy` 为真，将在 `StoreID` 和 `StoreMatch` 中启用模糊搜索；
   * 如果 `sort` 为真，将对搜索最终结果进行排序，位于相同州的门店会被排在一起，相同州的门店会按照店号大小进行排列；
   * 如果 `remove_closed` 为真，将移除搜索结果中已经关闭的零售店；
-  * 如果 `remove_future` 为真，将移除搜索结果中还未开业的零售店
+  * 如果 `remove_future` 为真，将移除搜索结果中还未开业的零售店；
   * 如果 `remove_closed` 和 `remove_future` 有任意为真，将移除搜索结果中的内部门店
 
   除 `args` 外，其他参数全部强制关键字参数。
@@ -252,7 +252,7 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   * 如果 `flag` 为真，将在零售店名称前包含所在国家或地区的旗帜 emoji；
   * 如果 `sid` 为真，将在零售店名称后包含带 R 的零售店编号
 
-  此方法被用在魔术方法 `__repr__()` 中，调用 `telename(flag = True)`；也被用在魔术方法 `__str__()` 中，调用 `self.telename(sid = False)`。
+  此方法被用在魔术方法 `__repr__()` 中，调用 `telename(flag = True)`；也被用在魔术方法 `__str__()` 中，调用 `telename(sid = False)`。
 
   ```python
   >>> store = getStore(480)
@@ -317,7 +317,7 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
 # 美化输出
 
 * ***func*** `nameReplace(rstores: list[Store], bold: bool = False, number: bool = True, 
-  final: str = "name", userLang: Optional[list[bool | None]] = [None]) -> list[str]`
+  final: str = "name", userLang: Optional[bool | list[Optional[bool]]] = [None]) -> list[str]`
 
   对于给定的一个零售店 `Store` 实例数组，将相近的零售店尽可能收缩，得到一个简短的结果。
 
