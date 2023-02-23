@@ -2,15 +2,13 @@
 
 本文介绍的是 `modules/today.py` 模块，提供了几种 Today at Apple 类。
 
-此模块使用了以下特征，对 Python 版本有不向下兼容的较高要求，敬请留意：
+此模块使用了以下特征，要求必须使用 Python 3.11 以上版本，敬请留意：
 
 * Python 3.11: `asyncio.TaskGroup()` 任务组，`typing.Self` 类型标注
 
-* Python 3.10: `match` 结构匹配工具，使用 `|` 表示联合类型标注
+* Python 3.10: `match` 结构匹配工具，使用 `|` 表示 `typing.Union` 类型标注
 
-* Python 3.9: `ZoneInfo` IANA 时区支持，适用于字典的合并运算符 `|`，移除前缀和后缀的字符串方法
-
-* Python 3.8: 赋值(海象)表达式 `:=` 
+* Python 3.9: `ZoneInfo` IANA 时区支持，无需从 `typing` 导入的基本类型标注，适用于字典的合并运算符 `|`，移除前缀和后缀的字符串方法
 
 # 快速上手
 
@@ -48,9 +46,35 @@
 
 # 类的实现
 
+## TodayObject 基类
+
+稍后介绍的类均为 `TodayObject` 的子类，它更像是一种协议要求（Protocol）。
+
+`TodayObject` 类有三个必要属性：`hashattr`、`sortkeys` 和 `raw`：
+
+* `hashattr: list[str]`: 表示哪些属性应该被认为是类的哈希计算中所需要的属性
+
+  这将辅助实现各类的 `__hash__()` 函数也即 `hash()` 哈希函数。
+
+* `sortkeys: list[str]`: 表示哪些属性应该被认为是排序时要参考的属性
+
+  这将辅助实现各类的 `__lt__()`、`__gt__()` 和 `__eq__()` 函数也即比较函数。
+
+  例如，在后文介绍的 `Course` 类的 `sortkeys` 为 `["courseId", "rootPath"]`，则两个 `Course` 实例进行比较时，将首先比较各自的 `courseId` 属性，然后比较各自的 `rootPath` 属性，以此类推。
+
+* `raw: dict`: 原始数据字典，这将辅助类 JSON 序列化
+
+  本代码还定义了 `TodayEncoder` 类，如果一个类是 `TodayObject` 的子类，可以使用 `TodayEncoder` 对其进行 JSON 序列化。
+
+  ```python
+  >>> store = Store(sid = 718)
+  >>> json.dumps(store, cls = TodayEncoder)
+  '{"raw_store": {"alter": "Tokyo Chiyoda Chiyoda-ku", "city": "千代田区", "dates": "2019-09-07", "flag": "🇯🇵", "modified": "07 Jan 2022 08:59:08", "name": ["Marunouchi"], "state": "東京都", "timezone": "Asia/Tokyo", "website": "marunouchi"}, "sid": "R718", "name": "丸の内", "slug": "marunouchi", "rootPath": "/jp", "timezone": "Asia/Tokyo", "flag": "🇯🇵", "url": "https://www.apple.com/jp/retail/marunouchi", "coord": null, "today": "https://www.apple.com/jp/today/marunouchi", "calendar": "https://www.apple.com/jp/today/calendar/marunouchi", "serial": {"sid": "R718"}}'
+  ```
+
 ## Store 类
 
-> 请注意，如无特殊说明，本章中的 `Store` 类指 `modules.today.Store`，而非 `storeInfo.Store`
+> 请注意，本章中的 `Store` 类指 `modules.today.Store`，而非 `storeInfo.Store`，而 `modules.today.Store` 在本代码中被称为 `Raw_Store` 类
 
 ### 实例化
 
@@ -71,7 +95,7 @@
 
 * `name: str`: 零售店名称
 
-* `sid: str`: 带 R 的零售店编号，请注意，这与 `storeInfo.Store` 中的 `rid` 而非 `sid` 相同
+* `sid: str`: 带 R 的零售店编号，请注意，这与 `Raw_Store` 中的 `rid` 而非 `sid` 相同
 
   ```python
   >>> store.sid
@@ -79,7 +103,7 @@
   >>> assert store.sid == store.raw_store.rid
   ```
 
-* `raw_store: Raw_Store`: 此 `modules.today.Store` 对应的 `storeInfo.Store` 实例，在本代码中又被称为 `Raw_Store` 实例
+* `raw_store: Raw_Store`: 此 `Raw_Store` 对应的 `storeInfo.Store` 实例
 
   ```python
   >>> s.raw_store
@@ -105,12 +129,6 @@
 * `serial: dict[str, str]`: 该 `Store` 实例的序列化信息
 
 ### 方法
-
-* ***func*** `__lt__(self, other)`
-
-  将比较两个实例的 `raw_store` 属性中的 `sortkey` 属性，参见 `storeInfo.Store` 类的 Wiki。
-
-  类似的函数还有 `__gt__` 和 `__eq__`
 
 * ***coroutine*** `getCourses(self, ensure: bool = True) -> list[Course]`
 
@@ -164,7 +182,7 @@
   获得这家零售店的坐标值。如果 `Store` 实例是通过给出 `sid` 或者 `store` 实例化的，默认 `coord` 属性为 `None`，通过此方法可从 Apple 官网请求数据。如果 `Store` 实例是通过给出 `raw` 实例化的，则通常已经有坐标值信息。
 
   ```python
-  >>> assert store.coord == None # 实例还没有坐标初始值
+  >>> assert store.coord is None # 实例还没有坐标初始值
   >>> await store.getCoord()
   [40.80916, -74.06739]
   >>> store.coord # 获得坐标后将同时进行赋值
@@ -178,9 +196,9 @@
 ### 属性
 
 * `name: str`: 嘉宾的名称
-* `title: str`: 嘉宾的副标题，例如职业、身份等，此项目可能为 `None`
+* `title: Optional[str]`: 嘉宾的副标题，例如职业、身份等，此项目可能为 `None`
 * `description: str`: 嘉宾的详细介绍
-* `image: str`: 嘉宾的配图，此项目可能为 `None`
+* `image: Optional[str]`: 嘉宾的配图，此项目可能为 `None`
 * `links: dict[str, str]`: 嘉宾的链接，这包括他的网站链接或社交媒体链接，字典键为链接类型
 
 ## Course 类
@@ -232,7 +250,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
 * `serial: dict[str, str]`: 该 `Course` 实例的序列化信息
 
-* `collection: str | Collection`: 该课程对应的系列，尽可能为一个 `Collection` 实例，否则为一个系列的名称字符串；如果课程不属于任何系列，则该项为 `None`
+* `collection: Optional[str | Collection]`: 该课程对应的系列，尽可能为一个 `Collection` 实例，否则为一个系列的名称字符串；如果课程不属于任何系列，则该项为 `None`
 
 * `description: dict[str, str]`: 课程介绍信息，将包含 "long", "medium" 和 "short" 三种长度的版本
 
@@ -292,12 +310,6 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 * `url: str`: 课程 URL
 
 ### 方法
-
-* ***func*** `__lt__(self, other)`
-
-  当两个实例的 `courseId` 相同时，比较 `rootPath` 的大小，否则比较 `courseId` 的大小
-
-  类似的函数还有 `__gt__` 和 `__eq__`
 
 * ***func*** `elements(self, accept: Optional[list[str]] = None) -> list[str]`
 
@@ -392,9 +404,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
 ### 属性
 
-每个 `Schedule` 均一定会有一个对应关联的 `Course` 和 `Store` 类，代表其排课对应的课程和其举办的零售店。
-
-`Schedule` 类不是 `Course` 类的子类，实际上，他依然是 `asyncObject` 的子类，但为了方便属性访问，在 `Schedule` 类初始化时，将会继承其对应的 `Course` 的全部属性。
+每个 `Schedule` 均一定会有一个对应关联的 `Course` 和 `Store` 类，代表其排课对应的课程和其举办的零售店。但是，`Schedule` 类不是 `Course` 类的子类，只是为了方便属性访问，在 `Schedule` 类初始化时，将会继承其对应的 `Course` 的全部属性。
 
 除了 `Course` 类拥有的属性，`Schedule` 类还拥有：
 
@@ -435,14 +445,6 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 * `url: str`: 排课 URL
 
 ### 方法
-
-* ***func*** `__lt__(self, other)`
-
-  当两个实例的 `rawStart` 相同时，比较 `scheduleId` 的大小，否则比较 `rawStart` 的大小
-
-  即，在美国 1 月 1 日下午 1 时进行的活动和中国 1 月 1 日下午 1 时进行的活动（即使他们的时区并不相同，发生的时刻并不相同），会按照 `scheduleId` 的大小进行比较
-
-  类似的函数还有 `__gt__` 和 `__eq__`
 
 * ***func*** `datetimeStart(self, form: str = "%-m 月 %-d 日 %-H:%M") -> str`
 
@@ -530,12 +532,6 @@ https://www.apple.com/jp/today/collection/kids-code-with-apple
 
 ### 方法
 
-* ***func*** `__eq__(self, other)`
-
-  相等比较方法。
-
-  当且仅当两个实例的 `slug` 和 `rootPath` 均相同时才返回相等
-
 * ***func*** `elements(self, accept: Optional[list[str]] = None) -> list[str]`
 
   获得系列中的媒体信息，其中 `accept` 参数为接受的文件扩展名列表。
@@ -574,22 +570,6 @@ https://www.apple.com/jp/today/collection/kids-code-with-apple
   获取请个系列所包含的课程。请留意，即使这样的需求似乎非常合理：Apple 官方并没有提供查询一个系列所包含的课程的方法，故此函数实际上是通过调用 `getRootSchedules()` 然后提取所有排课的 `Course` 实例得出。
 
   如果 `rootPath` 为 `None`，则默认获得该实例课程所在国家或地区的全部排课，否则按照给出的 `rootPath` 请求
-
-# 其他工具
-
-## TodayEncoder 类
-
-`TodayEncoder` 是 `json.JSONEncoder` 的子类，使得你可以将 `Store`、`Course`、`Schedule`、`Collection` 和 `Talent` 实例 JSON 序列化。
-
-这些类均定义了一个属性 `raw`，通常是来自 Apple 官网的元数据（或者元数据的较重要的一部分），包含了 Apple 官网给出的全部信息（有一些并没有包括在对象的属性中）。当使用 `TodayEncoder` 类对 `Store`、`Course`、`Schedule`、`Collection` 和 `Talent` 实例进行编码时，将直接使用他们的 `raw` 属性。另外，`storeInfo.Store` 类（在本代码中，称为 `Raw_Store` 类），也具有 `raw` 属性。
-
-TodayEncoder 默认设置了 `ensure_ascii` 为假，这是因为这些类中经常包含非 ASCII 字符。
-
-```python
->>> store = Store(sid = 718)
->>> json.dumps(store, cls = TodayEncoder)
-'{"raw_store": {"alter": "Tokyo Chiyoda Chiyoda-ku", "city": "千代田区", "dates": "2019-09-07", "flag": "🇯🇵", "modified": "07 Jan 2022 08:59:08", "name": ["Marunouchi"], "state": "東京都", "timezone": "Asia/Tokyo", "website": "marunouchi"}, "sid": "R718", "name": "丸の内", "slug": "marunouchi", "rootPath": "/jp", "timezone": "Asia/Tokyo", "flag": "🇯🇵", "url": "https://www.apple.com/jp/retail/marunouchi", "coord": null, "today": "https://www.apple.com/jp/today/marunouchi", "calendar": "https://www.apple.com/jp/today/calendar/marunouchi", "serial": {"sid": "R718"}}'
-```
 
 ## Sitemap 类
 
@@ -674,13 +654,13 @@ https://www.apple.com/today/sitemap.xml
 
   `Sitemap` 类没有提供其他的属性或方法。
 
-
+# 其他工具
 
 ## teleinfo 函数
 
 ***func*** `teleinfo(course, schedules, collection, mode, userLang, prior) -> tuple[str, str, list[list[list[str]]]]`
 
-此方法设计为将 `Course`，`Schedule` 和 `Collection` 输出为一个漂亮的 Telegram 消息。
+此方法设计为将 `Course`，`Schedule` 和 `Collection` 输出为一个漂亮为 Telegram 消息准备的信息元祖。
 
 ### 参数
 
@@ -762,7 +742,7 @@ https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-wwredi
 
 ## 低层函数
 
-* ***func*** `clean(loop = None)`
+* ***func*** `clean(loop: Optional[asyncio.AbstractEventLoop] = None) -> None`
 
   在程序结束时关闭线程的函数。
 
@@ -774,7 +754,7 @@ https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-wwredi
   loop.run_until_complete(coro())
   ```
 
-* ***func*** `_resolution(vids: list[str], direction: Optional[str] = None) -> list[str]`
+* ***func*** `_resolution(vids: list[str], direction: Optional[Literal["l"] | Literal["p"]] = None) -> list[str]`
 
   给出一个包含多个视频分辨率的 URL 字符串列表，返回其中分辨率最高的一个。
 
