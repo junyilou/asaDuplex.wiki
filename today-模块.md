@@ -14,35 +14,19 @@
 
 ### 识别 URL 以实例化类
 
-代码中已经设计了一个自动识别  Today at Apple URL 并返回对应的课程、排课或系列类的方法 `parseURL`。
+代码中已经设计了一个自动识别  Today at Apple URL 并返回对应的课程、排课或系列类的方法 `getURL`。
 
-* ***func*** | ***coroutine*** `parseURL(url: str, coro: bool = False)`
+* ***coroutine*** `getURL(url: str) -> TodayObject`
 
   给出 URL，将尝试解析 URL 是否为一个 Today at Apple 课程、排课或系列。
-
-  如果 `coro` 为假，将返回一个包含类别和各参数信息，以及重新生成的清理后 URL 的字典：
-
-  ```python
-  >>> parseURL("apple.com/jp/today/event/exclusive-hidehito-aoki-120822/7000703921149083904/?sn=R718&share_from=twitter")
-  {'type': 'schedule',
-   'rootPath': '/jp',
-   'slug': 'exclusive-hidehito-aoki-120822',
-   'scheduleId': '7000703921149083904',
-   'sid': 'R718',
-   'url': 'https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/7000703921149083904/?sn=R718'}
-  ```
-
-  如果 `coro` 为真，则会返回一个 `Awaitable`，用于实例化类。
   
-  `parseURL` 作为一个协程函数，应该被等待，然后返回 `Collection`、`Course` 或者 `Schedule` 实例：
+  `getURL` 作为一个协程函数，应该被等待，然后返回 `Collection`、`Course` 或者 `Schedule` 实例：
 
   ```python
-  >>> await parseURL("https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/7000703921149083904/?sn=R718", coro = True)
+  >>> await getURL("https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/7000703921149083904/?sn=R718")
+  # 活动结束后一段时间内容将从 Apple 服务器删除，可更换其他课程 URL 尝试效果
   <Schedule 7000703921149083904 of 7000703921149083904, 12/8 18:30-19:30 @ Online>
   ```
-
-  要快速从 URL 获得类，应该设置 `coro` 为 `True`，然后通过 `await` 等待
-
 
 # 类的实现
 
@@ -225,12 +209,12 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 >>> course = await getCourse(rootPath = "/jp", slug = "exclusive-hidehito-aoki-120822")
 ```
 
-**强烈推荐**直接使用本文已介绍的 `parseURL` 实例化 `Course` 类。**不要直接调用 `Course` 来实例化类。**
+**强烈推荐**直接使用本文已介绍的 `getURL` 实例化 `Course` 类。**不要直接调用 `Course` 来实例化类。**
 
 下面的属性和方法展示将以此实例为例。
 
 ```python
->>> course = await parseURL("https://www.apple.com.cn/today/event/photo-lab-directing-portrait", coro = True)
+>>> course = await getURL("https://www.apple.com.cn/today/event/photo-lab-directing-portrait")
 <Course 6635235077318869345 "光影实验室：执导拍摄人像", "photo-lab-directing-portrait">
 ```
 
@@ -315,7 +299,7 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 
   获得课程中的媒体信息，其中 `accept` 参数为接受的文件扩展名列表。
 
-  如果 `accept` 为 `None`，使用默认接受扩展名列表，为宏定义 `_ACCEPT`
+  如果 `accept` 为 `None`，使用默认接受扩展名列表，为宏定义 `ACCEPT`
 
   ```python
   >>> course.elements(accept = ["jpg"])
@@ -393,12 +377,12 @@ https://www.apple.com/jp/today/event/exclusive-hidehito-aoki-120822/700070392114
 >>> schedule = await getSchedule(rootPath = "/jp", slug = "exclusive-hidehito-aoki-120822", scheduleId = "7000703921149083904")
 ```
 
-**强烈推荐**直接使用本文已介绍的 `parseURL` 实例化 `Schedule` 类。**不要直接调用 `Schedule` 来实例化类。**
+**强烈推荐**直接使用本文已介绍的 `getURL` 实例化 `Schedule` 类。**不要直接调用 `Schedule` 来实例化类。**
 
 下面的属性和方法展示将以此实例为例。
 
 ```python
->>> schedule = await parseURL("https://www.apple.com/kr/today/event/virtual-studio-the-edit-120122/6988766410462103225/?sn=R738", coro = True)
+>>> schedule = await getURL("https://www.apple.com/kr/today/event/virtual-studio-the-edit-120122/6988766410462103225/?sn=R738")
 <Schedule 6988766410462103225 of 6988766410462103225, 12/1 20:00-21:30 @ Online>
 ```
 
@@ -480,12 +464,12 @@ https://www.apple.com/jp/today/collection/kids-code-with-apple
 >>> collection = await getCollection(rootPath = "/jp", slug = "kids-code-with-apple")
 ```
 
-**强烈推荐**直接使用本文已介绍的 `parseURL` 实例化 `Collection` 类。**不要直接调用 `Collection` 来实例化类。**
+**强烈推荐**直接使用本文已介绍的 `getURL` 实例化 `Collection` 类。**不要直接调用 `Collection` 来实例化类。**
 
 下面的属性和方法展示将以此实例为例。
 
 ```python
->>> collection = await parseURL("https://www.apple.com/sg/today/collection/rediscover-iconic-singapore/", coro = True)
+>>> collection = await getURL("https://www.apple.com/sg/today/collection/rediscover-iconic-singapore/")
 <Collection "Explore Iconic Singapore", "rediscover-iconic-singapore", "/sg">
 ```
 
@@ -536,7 +520,7 @@ https://www.apple.com/jp/today/collection/kids-code-with-apple
 
   获得系列中的媒体信息，其中 `accept` 参数为接受的文件扩展名列表。
 
-  如果 `accept` 为 `None`，使用默认接受扩展名列表，为宏定义 `_ACCEPT`
+  如果 `accept` 为 `None`，使用默认接受扩展名列表，为宏定义 `ACCEPT`
 
   ```python
   >>> collection.elements()
@@ -682,7 +666,7 @@ https://www.apple.com/today/sitemap.xml
 一个课程和给出的几个排课的综合输出
 
 ```python
->>> course = await parseURL("https://www.apple.com/hk/today/event/photo-lab-directing-portrait", coro = True)
+>>> course = await getURL("https://www.apple.com/hk/today/event/photo-lab-directing-portrait")
 >>> schedules = await course.getRootSchedules()
 >>> text, image, keyboard = teleinfo(course = course, schedules = schedules, mode = "")
 
@@ -702,7 +686,7 @@ https://www.apple.com/today/sitemap.xml
 一个课程系列的综合输出，设置语言为英语
 
 ```python
->>> collection = await parseURL("https://www.apple.com/sg/today/collection/rediscover-iconic-singapore/", coro = True)
+>>> collection = await getURL("https://www.apple.com/sg/today/collection/rediscover-iconic-singapore/")
 >>> text, image, keyboard = teleinfo(collection = collection, userLang = False)
 
 >>> text
@@ -724,46 +708,26 @@ https://digitalassets-taa.cdn-apple.com/en/sg/rediscover-iconic-singapore-wwredi
 
 ## 常量
 
-* `API: dict`: 全部 API 终端地址格式字符串
+* `API: APIClass`: API 终端地址的实现类
 
-* `API_ROOT: str`: API 公有地址头
+* `ACCEPT = ["jpg", "png", "mp4", "mov", "pages", "key", "pdf"]`: 默认的可接受文件扩展名
 
-* `_RETRYNUM = 5`: 请求重试次数
+* `SEMAPHORE_LIMIT = 20`: 并发连接数量
 
-* `_SEMAPHORE_LIMIT = 25`: 最大并发数量
-
-* `_TIMEOUT = 5`: 请求超时时间
-
-* `_ACCEPT = ["jpg", "png", "mp4", "mov", "pages", "key", "pdf"]`: 默认的可接受文件扩展名
-
-* `_ASSURED_JSON = Retail/savedEvent.json`: 默认的保存常规活动列表的文件路径
-
-* `_VALIDDATES = r"(-([0-9]{6,8}))"`: 可接受的日期字符串匹配规则
+* `VALIDDATES = r"(-([0-9]{4,8}))$"`: 有效日期字符串规则
 
 ## 低层函数
 
-* ***func*** `clean(loop: Optional[asyncio.AbstractEventLoop] = None) -> None`
-
-  在程序结束时关闭线程的函数。
-
-  `today.py` 定义的课程 `Course` 类、排课 `Schedule` 类、系列 `Collection` 类经常需要使用到网络请求。此模块中的网络请求使用了一个以 `asyncio` 的事件循环来识别的 `aiohttp.ClientSession()` 线程实现，进行网络请求时无需（也不能）再给出其他网络请求线程。此线程使用 `atexit.register()` 在程序结束时自动关闭，关闭函数 `clean()` 需要保留一个运行中的 `asyncio` 事件循环执行关闭函数，故使用 `asyncio.run()` 运行包含本模块的代码可能导致 `RuntimeError`，建议手动建立 `asyncio` 事件循环，然后 `run_until_complete`，例如:
-
-  ```python
-  loop = asyncio.new_event_loop()
-  asyncio.set_event_loop(loop)
-  loop.run_until_complete(coro())
-  ```
-
-* ***func*** `_resolution(vids: list[str], direction: Optional[Literal["l"] | Literal["p"]] = None) -> list[str]`
+* ***staticmethod*** `utils.resolution(vids: list[str], direction: Optional[Literal["l"] | Literal["p"]] = None) -> list[str]`
 
   给出一个包含多个视频分辨率的 URL 字符串列表，返回其中分辨率最高的一个。
 
   可以指定只返回其中一种方向的视频，传入 `direction = "p"` 为纵向，`direction = l` 为横向
 
-* ***func*** `_separate(text: str) -> str`
+* ***staticmethod*** `utils.separate(text: str) -> str`
 
   翻译 0 宽 Unicode 字符并统一空白字符，保证用户输入和远程数据正确相等，使用 `str.translate` 方法实现。
 
-* ***func*** `_validDates(ex: str, runtime: datetime) -> list[datetime]`
+* ***staticmethod*** `utils.valid_dates(ex: str, runtime: datetime) -> list[datetime]`
 
   给出一个日期字符串文本和参考时间，返回对应该文本合理的日期数组。
