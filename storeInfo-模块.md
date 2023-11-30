@@ -4,7 +4,9 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
 
 > 为了和 `today.py` 中的 `modules.today.Store` 类区分，在 `today.py` 中，此类被称为 `Raw_Store`。
 
-此模块使用了以下特征，要求必须使用 Python 3.10 以上版本，敬请留意：
+此模块使用了以下特征，要求必须使用 Python 3.12 以上版本，敬请留意：
+
+* Python 3.12: `type` 软关键字定义 TypeAlias
 
 * Python 3.10: `match` 结构匹配工具，联合类型写法 `|`
 
@@ -94,11 +96,12 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
 
   `getStore` 对 `sid` 的处理方法与 `sidify` 完全相同。
 
-* ***func*** `StoreID(sid: int | str, fuzzy: bool = False) -> list[Store]`
+* ***func*** `StoreID(sid: int | str, fuzzy: Any = False, regular: Any = False) -> list[Store]`
 
   仅按照零售店编号搜索，提供的编号可以是数字或字符串类型，可选模糊搜索。
 
-  如果 `fuzzy` 为真，将进行模糊搜索，凡包含提供的数字的零售店均会被搜索到，例如：`42` 将包含 R\_42, R42\_；`8` 将包含 R\_\_8, R\_8\_, R8\_\_
+  * 如果 `fuzzy` 为真，将进行模糊搜索，凡包含提供的数字的零售店均会被搜索到，例如：`42` 将包含 R\_42, R42\_；`8` 将包含 R\_\_8, R\_8\_, R8\_\_
+  * 如果 `regular` 为真，将使用正则表达式进行匹配，区分大小写
 
   ```python
   >>> StoreID(42, fuzzy = True)
@@ -117,7 +120,7 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
    <Store 🇺🇸 Apple River Park Square (R420)>]
   ```
 
-* ***func*** `StoreMatch(keyword: str, fuzzy: bool = False) -> list[Store]`
+* ***func*** `StoreMatch(keyword: str, fuzzy: Any = False, regular: Any = False) -> list[Store]`
 
   按照零售店名称和其他关键词搜索，不考虑零售店编号，提供的关键字为字符串类型，可选模糊搜索。
 
@@ -125,6 +128,7 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
 
   * 如果 `fuzzy` 为真，将进行模糊搜索，凡任何一个关键词包含搜索的关键字均会被搜索到；
   * 如果 `fuzzy` 为否，输入的文字必须完全与预存关键字相等；
+  * 如果 `regular` 为真，将使用正则表达式匹配，区分大小写
   
   无论 `fuzzy` 是否为真，搜索都不分区大小写
 
@@ -171,22 +175,25 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   ['Park Meadows', 'Colorado', 'Lone Tree', '🇺🇸', 'parkmeadows', '美国', 'United States', 'US', 'America', 'U.S.', 'ParkMeadows', 'LoneTree', 'UnitedStates']
   ```
 
-* ***func*** `storeReturn(args: str | list[str], *, remove_closed: bool = False, remove_future: bool = False, 
-  fuzzy: bool = False, split: bool = False, sort: bool = True) -> list[Store]`
+* ***func*** `storeReturn(args: Optional[str | list[str]] = None, *, remove_closed: Any = False, remove_future: Any = False, remove_internal: Any = True, fuzzy: Any = False, regular: Any = False, split: Any = False, sort_by: Literal["", "id", "index"] = "", filter: Optional[FilterType] = None) -> list[Store]:`
 
   集合了 `StoreID` 和 `StoreMatch` 的通用搜索函数。
 
-  * 如果 `split` 为真，将按照中英文逗号拆分搜索关键字，例如 `a, b` 将同时搜索 a 和 b 并组合；
-  * 如果 `fuzzy` 为真，将在 `StoreID` 和 `StoreMatch` 中启用模糊搜索；
-  * 如果 `sort` 为真，将对搜索最终结果进行排序，位于相同州的门店会被排在一起，相同州的门店会按照店号大小进行排列；
   * 如果 `remove_closed` 为真，将移除搜索结果中已经关闭的零售店；
   * 如果 `remove_future` 为真，将移除搜索结果中还未开业的零售店；
-  * 如果 `remove_closed` 和 `remove_future` 有任意为真，将移除搜索结果中的内部门店
+  * 如果 `remove_internal` 为真，将移除搜索结果中的内部零售店；
+  * 如果 `fuzzy` 为真，将在 `StoreID` 和 `StoreMatch` 中启用模糊搜索；
+  * 如果 `regular` 为真，将按照正则表达式进行匹配；
+  * 如果 `split` 为真，将按照中英文逗号拆分搜索关键字，例如 `a, b` 将同时搜索 a 和 b 并组合；
+  * 如果 `sort_by` 为空，则按照默认方法排序（同一地区门店尽量靠近，然后按照店号排序）；
+  * 如果 `sort_by` 为 "id"，则按照店号大小排序，数字越小越前；
+  * 如果 `sort_by` 为其他，则按照开店时间排序；
+  * 如果给出 `filter` 函数，则按照手动给出的函数对输出进行过滤
 
   除 `args` 外，其他参数全部强制关键字参数。
 
   ```python
-  >>> storeReturn("east, 66", fuzzy = True, split = True, sort = True, remove_future = False)
+  >>> storeReturn("east, 66", fuzzy = True, split = True, remove_future = False)
   [<Store 🇦🇺 Apple Brisbane (R466)>,    # 466 中的 66
    <Store 🇨🇳 Apple 南京东路 (R359)>,    # Nanjing East 中的 East
    <Store 🇨🇳 Apple 天津恒隆广场 (R579)>,    # Riverside66 中的 66
@@ -238,6 +245,7 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   * `region: dict`: 零售店对应的国家或地区的详细信息
   * `slug: str`: 实际使用的零售店 URL 名称
   * `url: str`: 零售店官网完整 URL
+  * `detail_url: str`: 零售店信息接口 URL
   * `keys: list[str]`: 可以匹配到这家门店的全部关键词内容
   * `sortkey: tuple[str, str, str]`: 用于多个零售店之间排序时的参考关键字
   * `raw: dict`: 原始数据信息，等同于传递的 dct 字典
@@ -274,12 +282,10 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   '首次开幕于 2001 年 8 月 3 日\n结束营业于 2019 年 4 月 12 日'
   ```
 
-* ***coroutine*** `detail(self, session: Optional[aiohttp.ClientSession] = None, mode: str = "dict") -> Optional[str | dict[str, Any]]`
+* ***coroutine*** `detail(self, mode: Optional[Literal["dict", "hours", "raw"]] = None, session: Optional[aiohttp.ClientSession] = None) -> dict[str, Any]`
 
   从 Apple 官网获取零售店详细信息的协程。
 
-  * 如果 `session` 为 `None`，创建新线程，否则尝试使用给出的 `aiohttp` 线程实例进行网络连接；
-  * 如果 `mode` 为 "url"，只给出获取详细信息的 API 地址；
   * 如果 `mode` 为 "hours"，只给出零售店的 NSO 状态、正常营业时间和特别营业时间；
   * 如果 `mode` 为 "dict"，给出包括联系电话、地址、时区、坐标和营业时间信息；
   * 如果 `mode` 为 "raw"，直接返回 Apple 官网 API 返回的全部信息；
@@ -306,12 +312,6 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
 * ***coroutine*** `header(self, session: Optional[aiohttp.ClientSession] = None) -> str`
 
   从 Apple 官网获取零售店图片的最后修改时间。
-
-* ***func*** `__gt__(self, other)`
-
-  此类使用 `functools.total_ordering` 实现全比较。
-
-  若 `other` 不是 `Store` 实例则抛出无法比较异常，否则按照 `sortkey` 元组进行比较。
 
 
 # 美化输出
