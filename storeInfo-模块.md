@@ -240,6 +240,7 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   * `isFuture: bool`: 是否为未来零售店
   * `isIntern: bool`: 是否为内部零售店
   * `isNormal: bool`: 是否为正常零售店
+  * `index: tuple[datetime, bool, str]`: 用于多个零售店之间按照开业时间排序的参考字
   * `state: str`: 零售店所在州
   * `city: str`: 零售店所在城市
   * `region: dict`: 零售店对应的国家或地区的详细信息
@@ -247,7 +248,7 @@ storeInfo 模块是 Apple Store 零售店类的具体实现，其目的是转换
   * `url: str`: 零售店官网完整 URL
   * `detail_url: str`: 零售店信息接口 URL
   * `keys: list[str]`: 可以匹配到这家门店的全部关键词内容
-  * `sortkey: tuple[str, str, str]`: 用于多个零售店之间排序时的参考关键字
+  * `sortkey: tuple[str, str, str]`: 用于多个零售店之间按照地区排序时的参考字
   * `raw: dict`: 原始数据信息，等同于传递的 dct 字典
 
   对于在 dct 中没有给出的参数，则该实例**不拥有**对应的属性，可通过 `hasattr` 进行相关判断
