@@ -1,3 +1,0 @@
-果铺知道是完全个人性质的微博账户和 Telegram Channel，果铺知道不受美国苹果公司授权、许可或赞助。未经特别授权应仅作个人兴趣用途。有关更多 Apple 商标和内容使用细则，请参见 Apple 法律信息及其知识产权页面。
-
-果铺知道, or 'Guo Pu Zhi Dao' is a completely personal-background Weibo Account and Telegram Channel. Guo Pu Zhi Dao is in no way authorized, approved, or endorsed by Apple, Inc. No part unless explicit authorizations should be used for any purpose other than personal interests. For further information about policies on using Apple's trademarks and contents, please visit Apple Legal and its IP websites.
